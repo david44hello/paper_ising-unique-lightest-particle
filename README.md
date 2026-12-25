@@ -16,6 +16,8 @@ Near its critical temperature an Ising magnet becomes a quantum field theory of 
 - `paper/ising_unique_lightest_particle_v1.tex`: its LaTeX source.
 - `SHA256SUMS`: checksums of the files.
 
+Earlier versions remain available at their tags.
+
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
