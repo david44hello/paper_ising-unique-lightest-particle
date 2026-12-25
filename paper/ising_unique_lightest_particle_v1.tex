@@ -1,0 +1,921 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,mathrsfs,bm,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Every Massive Pure-Phase 3D and Magnetic-Field 2D Ising Scaling Limit Has Exactly One Lightest Particle},
+  pdfauthor={Dave Goel}
+}
+
+\setlist[enumerate,1]{label=(\roman*)}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+
+\title[Unique Lightest Particle in Ising Scaling Limits]{Every Massive Pure-Phase 3D and Magnetic-Field 2D Ising Scaling Limit Has Exactly One Lightest Particle}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B20; Secondary 81T08, 82B26, 60K35}
+\keywords{Ising model, scaling limit, constructive quantum field theory, mass gap, lightest particle, self-dual cone, FKG inequality}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25633629}{December 25, 2026, 15:45 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/WZXBR.CCGJF}{mathpreprints.org/WZXBR.CCGJF}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Near its critical temperature an Ising magnet becomes a quantum field theory of massive particles. We prove that exactly one of these particles has the smallest mass. In three space-time dimensions this holds in every nonzero scaled magnetic field, below, at and above the critical temperature, and without a field above it and in each pure phase below it. In two dimensions it holds in every nonzero scaled magnetic field. The spin field creates this particle from the vacuum, and in three dimensions it has no spin. Before, the uniqueness was known above the critical temperature without a field, and in a field only in two dimensions at the critical temperature, under the assumption that Zamolodchikov's exact solution describes the scaling limit.
+The proof is about functions that increase with the spins. The vectors of the smallest mass at rest that such functions create form a convex cone. We show that this cone is equal to its dual cone. On the other hand, two nonzero vectors in this cone look nearly the same in a very small region, up to a positive factor, because both contain the spin field and all other signals are much weaker there. So no two nonzero vectors in the cone are orthogonal. But a cone that is equal to its dual always contains two orthogonal nonzero vectors, unless it is a half line.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/WZXBR.CCGJF}{mathpreprints.org/WZXBR.CCGJF} and \href{https://github.com/david44hello/paper_ising-unique-lightest-particle/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-25, 15:45 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25633629}{doi:10.5281/zenodo.25633629} (latest \href{https://doi.org/10.5281/zenodo.25633628}{25633628}) \textperiodcentered{} \href{https://github.com/david44hello/paper_ising-unique-lightest-particle/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+\begin{itemize}[leftmargin=*]
+\item We prove that the scaling limits of the Ising model have exactly one particle with the smallest mass, in three dimensions with and without a magnetic field, above the critical temperature and below it, and in two dimensions in a magnetic field at every temperature.
+\item We prove that the states with the smallest mass that are created by increasing functions of the spins form a cone that is equal to its dual cone. This part uses log-supermodularity of the finite spin marginals, its consequences for conditional association and monotonicity, the reversible Markov chain of the rows, and six general properties of the scaling limit listed in Section~\ref{cone:setting}.
+\end{itemize}
+
+\subsection{Results}
+Consider the Ising model with nearest neighbors on $\Z^{1+\mathfrak d}$, $\mathfrak d\in\{1,2\}$, with the coupling $\beta$ and the homogeneous magnetic field $h$. Let $\beta\to\beta_c$ and $h\to0$ with a unit of length $R\to\infty$, specified separately in each regime below, such that the field, if it is not zero, has an effect of order one at the distance $R$. The spins at the scale $R$ then converge to a Euclidean field $X$ on $\R^{1+\mathfrak d}$, and this field determines a relativistic quantum field theory. The limits are the following ones.
+\begin{enumerate}[label=(\Alph*)]
+\item $\mathfrak d=1$ in a magnetic field: $\beta=\beta_c+\frac cR$ and $h=u\,R^{-15/8}$ with $c\in\R$ and $u\ne0$ \cite{GoelPlanar}.
+\item $\mathfrak d=2$ in a magnetic field: $\beta\uparrow\beta_c$, $\beta=\beta_c$ or $\beta\downarrow\beta_c$, and $h=u/S$ with $u\ne0$ \cite{Goel3DField}. The exact definitions of $R$ and $S$ are given in Sections~\ref{ball:three}--\ref{pur:sec}; in each case $R$ is the length scale of the regime (for $\beta\ne\beta_c$, the distance at which one sees that the temperature is not critical) and $S$ is comparable to the size of the spin sum in a cube of side $R$.
+\item $\mathfrak d=2$ without a magnetic field: $\beta\uparrow\beta_c$ \cite{GoelStable,Hot}, or $\beta\downarrow\beta_c$ in the pure phase with plus spins at the boundary \cite{Goel3DOrdered}.
+\end{enumerate}
+Let $\cH$ be the Hilbert space of one of these theories, $\Omega$ the vacuum, $H$ the Hamiltonian, $M$ the mass operator, and $m>0$ the mass gap. A \emph{particle} is an irreducible summand of the representation of the connected Poincar\'e group on the eigenspace of $M$ for a positive mass, and particles are counted with their multiplicity. In \cite{GoelHighTemp,GoelPlanar,Goel3DField,Goel3DOrdered} we proved that all states consist of particles, that $m$ is the mass of a particle, that there are finitely many particles with this mass, and that the next mass in the spectrum of $M$ is larger.
+\begin{theorem}\label{thm:main}
+In each of the theories {\rm(A)}, {\rm(B)} and {\rm(C)} there is exactly one particle with the mass $m$. The projection of the vector $X(f)\Omega$ to the eigenspace of $M$ for $m$ is not zero for some test $f$ at positive times. For $\mathfrak d=2$ the spin of the particle is zero.
+\end{theorem}
+So the lightest particle is unique, and the field creates it from the vacuum. In the plane at the critical temperature it is the lightest one of the eight particles of Zamolodchikov \cite{Zamolodchikov}, if his solution describes the scaling limit. Our proof uses no conserved currents. Away from the critical temperature no additional conserved currents of the kind used in the integrable solution are expected, and the proof also works in three dimensions.
+
+The second theorem is the reason for the first one. Let $\mathfrak e$ be the finite-dimensional momentum fiber of mass-$m$ vectors at rest (Section~\ref{sec:cone}). Along a fixed nonprincipal ultrafilter, each uniformly $L^2$-bounded sequence $F$ of real functions of the lattice spins in a bounded part of a single row (and for uniformly $L^2$-bounded observables supported over a fixed bounded spatial region at times in a fixed compact subinterval of $(0,\infty)$, their conditional means given row zero) has a component $\mathsf m_F\in\mathfrak e$: it says how strongly $F$ creates each particle of the mass $m$ at total momentum zero. These components form a real space $\mathfrak e_\R$, whose real dimension is the complex dimension of $\mathfrak e$.
+\begin{theorem}[Self-duality]\label{thm:cone}
+In each of the theories {\rm(A)}, {\rm(B)} and {\rm(C)}, and for a fixed nonprincipal ultrafilter, let $\mathsf C\subset\mathfrak e_\R$ be the closed cone of the components $\mathsf m_F$ of the increasing functions $F$ of the lattice spins in bounded regions (which may depend on details at the scale of the lattice). Then
+\[
+ \mathsf C=\{\,w\in\mathfrak e_\R:\ \langle w,v\rangle\ge0\ \text{for all }v\in\mathsf C\,\}.
+\]
+\end{theorem}
+The precise definition of $\mathsf C$ is in Section~\ref{sec:cone}. The theorem does not say that $\mathfrak e_\R$ has the dimension one. For two independent copies of one field, for example, the dimension is two, and $\mathsf C$ is a quadrant.
+
+\subsection{Prior work}
+In the plane without a field the massive theory is explicitly known \cite{WMTB,SMJ}. At the critical temperature in a field Zamolodchikov found the ratios of the masses of eight particles and their scattering matrix, assuming integrability \cite{Zamolodchikov}. The scaling limit was constructed by Camia, Garban and Newman \cite{CGN}, and Camia, Jiang and Newman proved that it has a mass gap \cite{CJN}. They also studied what the pair function says about the masses \cite{CJNGauss}. Jiang and Klausen proved that the spectral measure of the spin field has only isolated atoms below twice the gap, and that the gap is one of them \cite{JK}. The spectral measure of the field does not see how many particles there are with the same mass, and it does not see particles that the field does not create. A manuscript of J. Liu derives the eight particles from results of earlier manuscripts, under their hypotheses \cite{LiuIsing}. Away from the critical temperature the lightest particle was studied numerically and by its analytic dependence on the field \cite{ZamolodchikovHigh,Xu}. In the ordered phase of the three-dimensional model numerical work finds a lightest particle and a bound state of two of them \cite{Caselle}. For the three-dimensional Ising limits at and above the critical temperature, \cite{GoelStable} already showed that the spin field creates a lightest particle of mass $m$, without determining its multiplicity. In three dimensions above the critical temperature without a field, and for the $\phi^4$ theories in the parameter ranges of \cite[Theorem~1.1]{GoelUniquePhi4} with any linear term in those ranges, we proved the uniqueness of the lightest particle in \cite{GoelUniquePhi4}: for the Ising theory by random currents, for $\phi^4$ with any linear term by gradients, and for $\phi^4$ without a linear term by both methods. Neither method reaches the Ising theories in a field or in the ordered phase. The currents need the symmetry between the two signs of the spins, while the gradient proof of \cite{GoelUniquePhi4} uses a uniform bound on the mean of the lattice potential $\mathsf U$ (which is unavailable for these Ising limits, and the short-distance singularity of the two-point function also obstructs the corresponding finite spectral-moment bound).
+
+That the \emph{vacuum} is unique follows from a theorem of the type of Perron and Frobenius. For the first excited states of ferromagnetic systems monotonicity takes the place of positivity. Nacu proved for the Glauber dynamics of a finite Ising model that a strictly increasing eigenfunction must belong to the second eigenvalue \cite{Nacu}. We use increasing functions too, but in infinite volume, where there is no eigenfunction, and to prove that there is no second state.
+
+\subsection{The idea}
+\emph{A cone.} Increasing functions of the spins are positively correlated \cite{FKG}. If $F$ and $G$ are increasing, then the covariance of $F$ at the time zero and $G$ at the time $t$ is not negative. For large $t$ the states with the mass $m$ and a small momentum give the main part of it, and this is a positive number times $\langle\mathsf m_F,\mathsf m_G\rangle$. So $\langle\mathsf m_F,\mathsf m_G\rangle\ge0$, and $\mathsf C$ is contained in its dual cone $\mathsf C^*$.
+
+\emph{Why $\mathsf C^*$ is not larger.} Let $w,v\in\mathsf C^*$. In a cube $Q$ the state $w$ is a function $f_w$ of the spins in one row, and $w\in\mathsf C^*$ says that $\E[f_wF]\ge0$ for all increasing $F$. By a theorem of Strassen \cite{Strassen} the positive part of $f_w$ then arises from the negative part by turning spins up. So $\E[f_wF]$ is a mean of differences $F(\omega')-F(\omega)$ with $\omega'\ge\omega$. Hence the product of $f_w$ with $f_v$ at a later time $t$ is a mean of second differences
+\[
+ p(\eta',\omega')-p(\eta',\omega)-p(\eta,\omega')+p(\eta,\omega),\qquad\omega'\ge\omega,\ \eta'\ge\eta,
+\]
+where $p$ is the density of the joint law of the spins in $Q$ at the two times. Log-supermodularity of the joint law implies, for these ordered pairs, $p(\eta',\omega')\,p(\eta,\omega)\ge p(\eta',\omega)\,p(\eta,\omega')$, since the marginal factors cancel. So a second difference is not negative, up to a term that is quadratic in $p-1$. If $Q$ is fixed and $t$ tends to infinity, the maximum of $|p-1|$ over all spin assignments is $O_Q(e^{-mt})$ after the lattice limit, so the quadratic term is $O_Q(e^{-2mt})$. Multiplying the product of the two functions by $t^{\mathfrak d/2}e^{mt}$ yields a finite limit proportional to the scalar product of the components of $f_w$ and $f_v$ in $\mathfrak e$, while the possible negative error vanishes under this scaling. So this scalar product is not negative. For a large cube these components are nearly multiples of $w$ and $v$. Hence $\langle w,v\rangle\ge0$. So any two vectors of $\mathsf C^*$ have a product that is not negative. This means that $\mathsf C^*$ is contained in the dual cone of $\mathsf C^*$, and this is $\mathsf C$.
+
+The argument looks at one bounded region only, and there the density $p$ is bounded for all values of the spins. This is why it also works in the ordered phase, where large regions may lie in the wrong phase.
+
+\emph{No orthogonal vectors.} Let $u,w\in\mathsf C$ be orthogonal, and let $b$ be a small square. A large cube contains many distant copies of $b$, and in each of them $u$ and $w$ are seen as increasing functions $f_u^b$ and $f_w^b$, which are positively correlated. If the correlation were not zero, the sum over the copies would give $\langle u,w\rangle>0$. So $f_u^b$ and $f_w^b$ are orthogonal for every $b$. On the other hand, a signal from outside gets into a small square only through many shells, and in each shell it loses strength. At small distances the temperature and the magnetic field do not matter, and in the critical model the spin itself is the signal that loses least. All other signals are weaker by a power of the size of $b$. In three dimensions this is a theorem of Huang \cite{Huang}. Both $f_u^b$ and $f_w^b$ contain this signal, with positive coefficients. So for small $b$ they are not orthogonal.
+
+\emph{The end.} In a real vector space of dimension at least two a closed cone that is equal to its dual contains two orthogonal vectors that are not zero: take a boundary point $u\ne0$ of the cone, and a $w\ne0$ in the dual cone with $\langle u,w\rangle=0$. So $\mathfrak e$ has the dimension one.
+
+For two independent copies of a field the last part fails, as it must. There two different signals get into a small square, one for each copy.
+
+\subsection{What is not covered}
+We do not say how many particles there are, and nothing about particles with larger masses. In the plane without a field the theory is known explicitly \cite{WMTB,SMJ}. Above the critical temperature it has one particle. Below it the excitations of a pure phase are pairs of walls between the two phases, and there is no particle whose mass is the gap. So there the question is a different one. At the critical temperature without a field there is no mass gap.
+
+\subsection{Plan}
+In Section~\ref{sec:cone} we list six properties \ref{cone:C1} to \ref{cone:C6} and prove Theorem~\ref{thm:cone} for all scaling limits of ferromagnetic Ising models that have them. It ends with the step from a large cube to small regions (Section~\ref{tra:sec}). In Section~\ref{sec:balls} we show that only one signal enters a small square, first from an estimate for one large ratio of two radii. This estimate is proved in Section~\ref{ball:three} for three dimensions at the critical temperature, in Section~\ref{abv:sec} above it, and in Section~\ref{bel:sec} below it with a field. Section~\ref{pur:sec} treats the pure phase without a field. The six properties for the theories below the critical temperature are proved at the same places. Section~\ref{plane:sec} contains the estimate for the plane, at every temperature. In Section~\ref{sec:end} we put the parts together.
+
+\section{The increasing functions form a self-dual cone}\label{sec:cone}
+
+\subsection{What we use}\label{cone:setting}
+Let $\mathfrak d\in\{1,2\}$ be the number of the space dimensions. We consider the scaling limit of a family of Ising models on $\Z^{1+\mathfrak d}$ with ferromagnetic couplings between nearest neighbors and a homogeneous field. The index $R\to\infty$ is the unit of length in lattice steps, so in units of the limit the lattice has the spacing $1/R$. We restrict $R$ to an unbounded set of integers (passing to integer scales when needed), so spatial translations by vectors of $\Z^{\mathfrak d}$ in the rescaled coordinates translate conditioning sets on the lattice exactly. Let $\Pp_R$ be the law of the spins, and $\E_R$ its mean value. Below the critical temperature without a field $\Pp_R$ is the plus state. On positive time intervals bounded away from zero, the spectral interpolations $e^{-\tau H_R}$ are uniformly Lipschitz in operator norm, so replacing a continuous time by a neighboring multiple of $\frac1R$ costs $O_{\tau_1}(1/R)$; lattice times are rounded to multiples of $\frac1R$ without writing this explicitly. In this subsection we list the properties of the model that Section~\ref{sec:cone} uses, and we say where they are proved.
+
+\emph{Rows.} The restriction of the spins to a hyperplane of constant time is a \emph{row}. Let $\pi_R$ be the law of a row, and $e^{-tH_R}$ the transition operator of the rows for the time $t$. The rows form a stationary and reversible Markov chain with positive transfer operators $e^{-tH_R}\ge0$ ($t\in\frac1R\N_0$). \emph{Tiles} are the unit cubes of $\R^{\mathfrak d}$ with corners in $\Z^{\mathfrak d}$. A \emph{region} is a locally finite union of closed boxes in $\R^{\mathfrak d}$ with sides parallel to the axes. They may be smaller than the tiles. The whole space is a region too. Geometric distances, separations and cube radii are taken in the maximum norm, and $A^s$ is the union of the tiles that meet the closed $s$-neighborhood of $A$; so $A\subset A^0$. (We use the Euclidean norm in the dispersion relation $E(P)=(M^2+|P|^2)^{1/2}$, the Gaussian normalization of $S$ in \cite{Goel3DField,Goel3DOrdered}, the bond-prediction balls of \cite{Hot,Goel3DField}, and the exact planar correlation formulas of Section~\ref{plane:sec}.) Let $E_A$ be the conditional expectation on $L^2(\pi_R)$ given the spins of the row at the time zero in $A$ (and also the induced orthogonal projection on $\mathcal K$ below), and $E_\varnothing$ the mean value. The constants $C,c>0$ do not depend on $R$, and statements about the lattice are meant for large $R$. A \emph{cutoff} is a Gevrey cutoff of order two with compact support in $(0,\infty)$, as defined before \cite[Lemma~2.3]{GoelHighTemp}.
+
+\emph{The space $\mathcal K$.} As in \cite[Section~4.1]{GoelHighTemp} let $\mathcal K$ be the space of the bounded sequences $F=(F_R)$, $F_R\in L^2(\pi_R)$, modulo the sequences with $\lim\|F_R\|=0$, with the scalar product $\langle F,G\rangle=\lim\langle F_R,G_R\rangle$. Here $\lim$ is the limit along a fixed nonprincipal ultrafilter. We call $(F_R)$ a \emph{representative} of $F$. The projections $E_A$ and the operators $e^{-tH_R}$ and $g(H_R)$ ($g\in C_0([0,\infty))$) act on $\mathcal K$, and we write $e^{-tH}$ and $g(H)$ for the last two. As in \cite[Section~4.1]{GoelHighTemp}, on $\mathcal K_0=\overline{\bigcup_{s>0}e^{-sH}\mathcal K}$ the semigroup $e^{-tH}$ is strongly continuous with self-adjoint generator $H$ and $g(H_R)$ induces $g(H)$ for $g\in C_0([0,\infty))$, while on $\mathcal K_0^\perp$ the positive-time operators $e^{-tH}$ and the multipliers $g(H)$ ($g\in C_0([0,\infty))$) are zero; we use this convention throughout, and products such as $g(H)e^H$ denote the $C_0([0,\infty))$ multiplier $g(E)e^E$. The Hilbert space $\cH$ of the limit theory is a subspace of $\mathcal K_0\subset\mathcal K$. Its vacuum $\Omega$ is the constant one, and $H$ restricts to the Hamiltonian. For $x\in\R^{\mathfrak d}$ let $U(x)$ be the operator of the translation by $x$ (on the lattice by a vector $x_R$ that tends to $x$). On $\cH$ it is $e^{-ix\cdot\mathbf P}$ with the momentum $\mathbf P$. On $\mathcal K$ it depends on the choice of the $x_R$, but we shall apply it to vectors in $\cH$, or take scalar products with vectors in $\cH$ afterwards.
+
+\emph{The properties.} There is a number $\gamma\in(0,\frac12]$ such that the following holds.
+\begin{enumerate}[label=\textup{(C\arabic*)}]
+\item\label{cone:C1} \emph{The limit.} The law $\Pp_R$ is invariant under the translations and the reflections of the lattice. The smeared fields $X_R(f)=S_R^{-1}\sum_i f(i/R)\sigma_i$ converge in law to a field $X$ on $\R^{1+\mathfrak d}$, whose law is invariant under all motions, and $\E_R|X_R(f)|^2\le C_K\,\|f\|_\infty^2$ for bounded functions $f$ with support in a bounded set $K$. The limit theory has a unique vacuum and a mass gap $m>0$, and all its states consist of particles; in its reconstruction the generators $K_u$ of the boosts are identified with the local Euclidean rotation semigroups as in \cite[Proposition~4.2]{GoelHighTemp}. The gap $m$ is the mass of a particle, and the masses of the particles, counted with multiplicity, accumulate only at sums of at least two masses.
+\item\label{cone:C2} \emph{Densities.} There is $s_0\ge1$, and for each bounded region $Q$ there are $C_Q\ge2$ and a function $\delta_Q$ with $\delta_Q(l)\to0$ for $l\to\infty$, with the following property. For an assignment $\omega$ of the spins in $Q$ at the time zero let $\alpha_\omega$ be the density of the law of the row at the time $s_0$, given $\omega$, with respect to $\pi_R$. Then for \emph{all} $\omega$ and all $l\ge0$
+\begin{equation}\label{cone:dens}
+ 0\le\alpha_\omega\le C_Q ,
+\end{equation}
+\begin{equation}\label{cone:loc}
+ \|(1-E_{Q^l})\,\alpha_\omega\|\le\delta_Q(l) .
+\end{equation}
+\item\label{cone:C3} \emph{Locality.} Let $G_R$ be $g(H_R)$ with a cutoff $g$, or $e^{-tH_R}$ with $t\ge1$. If $A$ lies in a ball of radius $r\ge1$, then for \emph{all} regions $X$ and all $s\ge0$
+\begin{equation}\label{cone:ql}
+ \|(E_X-E_{X\cap A^s})\,G_R\,E_A\|\le C\,r^C\exp(-c\,s^\gamma) .
+\end{equation}
+The constants depend on the cutoff, but not on $t$, $A$ and $X$.
+\item\label{cone:C4} \emph{Functions of the field.} Let $\theta\ge1$, let $\mathsf A$ be a square integrable function of the field over a bounded region $A$ at times in $[\frac1\theta,\theta]$, and $\mathsf A^0$ its conditional mean given the row at the time zero. Then for all $s\ge0$
+\begin{equation}\label{cone:slab}
+ \|(1-E_{A^s})\,\mathsf A^0\|\le C_{A,\theta}\,\exp(-c_\theta\,s^\gamma)\,\big(\E_R|\mathsf A|^2\big)^{1/2} .
+\end{equation}
+\item\label{cone:C5} \emph{States of the limit theory.} For every bounded $A$ and $s>0$
+\begin{equation}\label{cone:compact}
+ e^{-sH}E_A\text{ maps }\mathcal K\text{ into }\cH .
+\end{equation}
+\item\label{cone:C6} \emph{Local approximants.} For every bounded region $B$, every $s>0$ (with $s'=\min(s,1)$), and every $f\in E_B\mathcal K$, there are local functionals $\mathsf A_k$ of the limit field over the $\frac{s'}4$-neighborhood of $B$, with smooth tests at times in $(\frac s2,\frac{3s}2)$, such that $\E|\mathsf A_k|^2\le\|f\|^2$ and $\mathsf A_k\Omega\to e^{-sH}f$.
+\end{enumerate}
+So a function of the lattice row in a bounded region, which may depend on details at the scale of the lattice, becomes a state of the limit theory after an arbitrarily short time. In particular
+\begin{equation}\label{cone:gap}
+ \|e^{-tH}Z\|\le e^{-mt}\,\|Z\|\qquad(t\ge0),
+\end{equation}
+if $Z\in\mathcal K$ is orthogonal to the constants and a limit of vectors in the spaces $E_A\mathcal K$ with bounded $A$. Indeed then $e^{-sH}Z\in\cH\ominus\C\Omega$ for $s>0$, so $\|e^{-tH}Z\|\le e^{-m(t-s)}\|e^{-sH}Z\|$, and $s$ is arbitrary. We do not need to know the spectrum of the operators $H_R$ on the lattice.
+
+\emph{Where these properties are proved.} First suppose uniform independence with fixed spins. We use property (H2) of \cite[Section~3]{GoelPlanar} for the observed sets and conditioning sets specified there: in particular, for subsets of rows and bounded slabs at positive distance from the conditioning row (with constants allowed to depend on the slab thickness), two sets at distance $d\ge d_0$, one of them covered by $p$ unit cubes, are independent up to a factor $\exp(\pm Cp\,e^{-\nu d})$, for every assignment of finite conditioning sets and almost surely for infinite ones. It holds in the plane for all theories in {\rm(A)} \cite[Sections~3 to~8]{GoelPlanar}, in three dimensions above the critical temperature without a field \cite[Lemma~2.1]{GoelHighTemp}, and in three dimensions with a field for $\beta=\beta_c$ and $\beta\uparrow\beta_c$ \cite[Sections~11 and~13]{Goel3DField}. The limit, completeness and the space $\mathcal K$ are treated at the same places. This is \ref{cone:C1}, while \ref{cone:C5} and \ref{cone:C6} are \cite[Lemma~4.1]{GoelHighTemp} for $\beta\uparrow\beta_c$ without a field and \cite[Section~13]{Goel3DField} in three dimensions at and above the critical temperature with a field (that is, for $\beta=\beta_c$ and $\beta\uparrow\beta_c$); in the plane, \cite[Section~3.1, (H5)(b) and Proposition~3.1]{GoelPlanar} give \ref{cone:C5} and \ref{cone:C6} for unions of tiles, and for an arbitrary bounded region $B$ the proof of \cite[Lemma~4.1]{GoelHighTemp} together with the finite readings of \cite[Lemmas~4.5 and~8.3]{GoelPlanar} (choosing an enclosing finite union of boxes inside the prescribed $\frac{s'}4$-neighborhood) yields \ref{cone:C6}. (In the plane, (H2) of \cite{GoelPlanar} is stated for locally finite unions of closed cubes; on the lattice each site is a cube of side $1/R$, so every finite set of sites is allowed with $p$ counting unit patches, and infinite sets $X$ follow by martingale convergence.) For \ref{cone:C2} let $s_0=\max(1,d_0)$. Then $\alpha_\omega\le\exp(Cp)$, if $Q$ is covered by $p$ cubes. If we fix the spins of the row at the time $s_0$ in $Q^l$, we see that $\alpha_\omega$ and $E_{Q^l}\alpha_\omega$ differ by at most $C\,p\,e^{-\nu l}E_{Q^l}\alpha_\omega$ at each point, for $l\ge d_0$ and $p\,e^{-\nu l}\le1$. This gives \eqref{cone:loc}. In \ref{cone:C3} we may replace $A$ by the union $A^0$ of the tiles that meet $A$ (shifting $s$ by at most $2$ to account for tiles meeting on their faces). By \cite[Lemma~3.1 and its proof]{GoelHighTemp}
+\begin{equation}\label{cone:ql2}
+ \|(1-E_{A^s})\,G_R\,E_A\|\le C\,r^C\,e^{-c\sqrt s},\qquad\|(E_X-E_{X\cap A^s})\,E_A\|\le C\,r^C\,e^{-\nu s}\qquad(s\ge d_0).
+\end{equation}
+Let $B=A^{s/3}$. We may assume that $s$ is so large that $B^{s/3}\subset A^s$. By the first bound we may replace $G_RE_A$ by $E_BG_RE_A$. Then we use the second bound for $B$ in place of $A$ with the distance $\frac s3$, for the sets $X$ and $X\cap A^s$. The set $B^{s/3}$ has the same intersection $X\cap B^{s/3}$ with both. This gives \eqref{cone:ql} with $\gamma=\frac12$. Finally \ref{cone:C4} is proved as the first bound in \eqref{cone:ql2} for $e^{-tH_R}$, since the times in $\mathsf A$ are positive. At $\beta=\beta_c$ we apply it only to fixed spins in one row and observed sets near at most two planes, as in \cite[Lemma~11.1]{Goel3DField}. In three dimensions below the critical temperature uniform independence is not available for all values of the fixed spins (with a field it is expected to fail). There we prove \ref{cone:C1} to \ref{cone:C6} in Section~\ref{bel:sec} with a field, and in Section~\ref{pur:sec} for the pure phase without a field, where $\gamma$ is smaller.
+
+\emph{Particles with the lowest mass.} We write $\cH\ominus\C\Omega=L^2(\R^{\mathfrak d},dP)\otimes\mathfrak h$ as in \cite[Section~6.1]{GoelHighTemp}. The mass operator $M$ acts on the space $\mathfrak h$ at rest, and the energy at the momentum $P$ is $(M^2+|P|^2)^{1/2}$. Let
+\[
+ \mathfrak e=\ker(M-m)\subset\mathfrak h .
+\]
+The states of two or more particles have masses of at least $2m$. So by \ref{cone:C1} $m$ is an isolated point of the spectrum of $M$ on $\mathfrak h$, and $1\le\dim\mathfrak e<\infty$. We have to show that $\dim\mathfrak e=1$.
+
+\subsection{Components with the lowest mass}\label{cone:components}
+Let $A$ be a bounded region. We call a vector $Z\in\mathcal K$ \emph{localized near} $A$ with the rate $c_0>0$, if $Z$ is orthogonal to the constants, $\|Z\|\le1$, and $\|(1-E_{A^s})Z\|\le\exp(-c_0s^\gamma)$ for all $s\ge0$. A multiple of such a vector for some $A$ and $c_0$ is called \emph{localized}. For $F\in E_Q\mathcal K$ with a bounded $Q$ the vector $F^\circ=F-\langle\Omega,F\rangle\Omega$ is localized near $Q$, up to a factor. If $Z$ is localized, then the vectors $V=g(H)Z$ with a cutoff $g$ and $V=e^{-tH}Z$ with $t\ge1$ are called \emph{smoothed}.
+\begin{lemma}\label{cone:overlap}
+Let $Z$ and $Z'$ be localized near $A$ and $A'$ with the rate $c_0$, and let $V=GZ$ and $V'=G'Z'$ be smoothed vectors. The following constants depend on $A$, $A'$, $c_0$ and the cutoffs, but not on $t$, $X$ and $x$. We have $V\in\cH\ominus\C\Omega$, and for all regions $X$, all $s\ge0$ and $x\in\R^{\mathfrak d}$
+\begin{enumerate}
+\item $\|(E_X-E_{X\cap A^s})V\|\le C\exp(-c\,s^\gamma)$, and so $\|E_XV\|\le C\exp\big(-c\operatorname{dist}(X,A)^\gamma\big)$. This holds for $U(x)V$ and $A+x$ in place of $V$ and $A$ too.
+\item $|\langle Z',U(x)V\rangle|\le C\exp(-c\,|x|^\gamma)$ and $|\langle E_XV',U(x)V\rangle|\le C\exp(-c\,|x|^\gamma)$.
+\end{enumerate}
+In particular $V$, divided by a constant, is localized near $A$ with a rate that does not depend on $t$.
+\end{lemma}
+\begin{proof}
+$Z$ is the limit of the vectors $E_{A^l}Z$. So $e^{-sH}Z\in\cH$ for $s>0$ by \eqref{cone:compact}, and $g(H)Z=g(H)e^{H}e^{-H}Z\in\cH$. The constants are eigenvectors of all operators in question, so $V$ is orthogonal to $\Omega$.
+
+(i) We may assume that $s$ is large. Let $B=A^{s/3}$. The norm of $G$ is bounded, so $\|G(1-E_B)Z\|\le C\exp(-c_0(s/3)^\gamma)$. We have $B^{s/3}\subset A^s$ for large $s$, so $X$ and $X\cap A^s$ have the same intersection with $B^{s/3}$. We use \eqref{cone:ql} for $B$ and the distance $\frac s3$ with both of these sets and take the difference. The factor $(1+s)^C$ is absorbed by a smaller $c$. If $X$ has the distance $D$ from $A$, then $X\cap A^s$ is empty for $s=\frac D2$ and large $D$, and $E_\varnothing V=0$. The translates have the same properties with the same constants, since $A^s+x\subset(A+x)^{s+1}$.
+
+(ii) We may assume that $|x|$ is large. So the distance $D$ of $A'$ and $A+x$ is at least $\frac12|x|$. Let $B=A'^{D/3}$. The distance of $B$ from $A+x$ is at least $\frac D2$ for large $D$. We have $\langle E_BZ',U(x)V\rangle=\langle Z',E_BU(x)V\rangle$, and by (i) this is small enough. The remainder $(1-E_B)Z'$ is small by assumption. In the second scalar product we may replace $E_XV'$ by $E_{X\cap B}V'$, by (i), and $\langle E_{X\cap B}V',U(x)V\rangle=\langle V',E_{X\cap B}U(x)V\rangle$ is small by (i).
+\end{proof}
+Let $\Pi_m=\one_{\{m\}}(M)$ be the spectral projection of $M$ onto $\{m\}$ on $\cH\ominus\C\Omega$. We show from \ref{cone:C1} and \ref{cone:C6} alone that if $Z$ is localized near $A$ with rate $c_0$, then the mass-$m$ component $(\Pi_m e^{-H}Z)(P)\in\mathfrak e$ has a unique norm-continuous representative in $P\in\R^{\mathfrak d}$, with uniform bounds on compact subsets of $\R^{\mathfrak d}$ for any family of vectors with common $(A,c_0)$. Indeed, decompose $Z=\sum_{k\ge0}Z_k$ with $Z_0=E_{A^0}Z$ and $Z_k=(E_{A^k}-E_{A^{k-1}})Z$ for $k\ge1$, so $Z_k\in E_{A^k}\mathcal K$ and $\|Z_k\|\le2\exp(-c_0(k-1)_+^\gamma)$. By \ref{cone:C6} (with $s=1$ and $B=A^k$), there are local functionals $\mathsf A_{k,n}$ over the $\frac14$-neighborhood of $A^k$ with tests at times in $(\frac12,\frac32)$ such that $\E|\mathsf A_{k,n}|^2\le\|Z_k\|^2$ and $\mathsf A_{k,n}\Omega\to e^{-H}Z_k$. Set $R_k=1+k+\sup_{x\in A}|x|$ and $a_k=\frac1{4(1+R_k)}$. Rotating $\mathsf A_{k,n}$ by any angle $|\alpha|\le a_k$ in the plane of time and a coordinate direction $e_j$ keeps all test supports strictly in $\{x_0>0\}$. By \ref{cone:C1} (\cite[Proposition~4.2]{GoelHighTemp}), $\|e^{\alpha K_j}\mathsf A_{k,n}\Omega\|\le(\E|\mathsf A_{k,n}|^2)^{1/2}\le\|Z_k\|$, and passing to the limit $n\to\infty$ by closedness of $e^{\pm a_kK_j}$ gives $\|e^{\pm a_kK_j}e^{-H}Z_k\|\le\|Z_k\|$. The spectral theorem for $K_j$ gives $\|K_j^re^{-H}Z_k\|\le2a_k^{-r}\|Z_k\|$ for $r=1,2$. Since $\sum_{k\ge0}a_k^{-2}\|Z_k\|<\infty$, closedness of $K_j$ and $K_j^2$ places $e^{-H}Z$ in $\mathcal D(K_j)\cap\mathcal D(K_j^2)$ for every $j=1,\dots,\mathfrak d$. Since $\Pi_m$ commutes with $K_j$, the same holds for $v=\Pi_me^{-H}Z\in L^2(\R^{\mathfrak d},dP)\otimes\mathfrak e$. On the finite-dimensional fiber $\mathfrak e$, the boost acts as $K_j=i(\omega\partial_j+\frac12\partial_j\omega)+B_j(P)$ with $\omega(P)=(m^2+|P|^2)^{1/2}$ and a smooth Hermitian matrix $B_j(P)$ (\cite[Lemma~6.2]{GoelHighTemp}; $B_j=0$ for $\mathfrak d=1$). Since $\omega\ge m>0$, $v,K_jv,K_j^2v\in L^2$ imply that $v,\partial_jv,\partial_j^2v\in L^2_{\rm loc}(\R^{\mathfrak d};\mathfrak e)$ for each $j$. For any smooth compactly supported $\eta(P)$, the Fourier transform satisfies $(1+|\xi|^2)\|\widehat{\eta v}(\xi)\|_{\mathfrak e}=(1+\sum_{j=1}^{\mathfrak d}\xi_j^2)\|\widehat{\eta v}(\xi)\|_{\mathfrak e}\in L^2(\R^{\mathfrak d})$, so $\eta v\in H^2(\R^{\mathfrak d};\mathfrak e)$. Since $\mathfrak d\le2$, Sobolev embedding $H^2(\R^{\mathfrak d})\hookrightarrow C^0(\R^{\mathfrak d})$ yields a norm-continuous representative of $v(P)=(\Pi_me^{-H}Z)(P)$ with uniform bounds for a common $(A,c_0)$. Multiplying by the smooth function $e^{\omega(P)}\chi(\omega(P))$ for any cutoff $\chi$ that is one near $m$ gives a norm-continuous representative of $(\Pi_m\chi(H)Z)(P)$, and we define
+\begin{equation}\label{cone:m}
+ \mathsf m_Z=(\Pi_m\chi(H)Z)(0)=e^m(\Pi_me^{-H}Z)(0)\in\mathfrak e ,
+\end{equation}
+and for $F\in E_Q\mathcal K$ we put $\mathsf m_F=\mathsf m_{F^\circ}$. (The same definition applies to uniformly $L^2$-bounded observables supported over a fixed bounded spatial region at times in a fixed compact subinterval of $(0,\infty)$, through their conditional means given row zero and \ref{cone:C4}.) Since $H=M$ at the momentum zero, $\mathsf m_Z$ does not depend on $\chi$. The map $Z\mapsto\mathsf m_Z$ is linear, and $\mathsf m_{e^{-tH}Z}=e^{-mt}\,\mathsf m_Z$ for $t\ge1$. Fix also a real cutoff $\chi_1$ with values in $[0,1]$ that is one in a neighborhood of $m$, and whose support lies below all other points of the spectrum of $M$ on $\mathfrak h$; then $\chi_1(H)Z=\Pi_m\chi_1(H)Z$, so $(\chi_1(H)Z)(P)$ is continuous in $P$ in norm.
+\begin{lemma}\label{cone:zero}
+Let $Z$ and $Z'$ be localized. Then the following integral converges absolutely, and
+\[
+ \int_{\R^{\mathfrak d}}\langle Z,U(x)\chi_1(H)Z'\rangle\,dx=(2\pi)^{\mathfrak d}\,\langle\mathsf m_Z,\mathsf m_{Z'}\rangle .
+\]
+The same holds with $\chi_1^2$ in place of $\chi_1$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{cone:overlap}(ii) the integral converges. Take a cutoff $\chi$ equal to $1$ on the support of $\chi_1$, and put $\mathsf z=\Pi_m\chi(H)Z$ and $\mathsf z'=\Pi_m\chi(H)Z'$. Since $\chi_1(H)Z'\in\cH\ominus\C\Omega$ by Lemma~\ref{cone:overlap} and the support of $\chi_1$ gives $\chi_1(H)Z'=\Pi_m\chi_1(H)Z'$, the integrand is
+\[
+ \int e^{-ix\cdot P}\chi_1\big((m^2+|P|^2)^{1/2}\big)\big\langle\mathsf z(P),\mathsf z'(P)\big\rangle\,dP .
+\]
+This is the Fourier transform of an integrable function of $P$ that is continuous at $P=0$, and it is integrable in $x$. So its integral over $x$ is $(2\pi)^{\mathfrak d}$ times the value at $P=0$.
+\end{proof}
+Without the integral over the translates the lowest mass is seen at long times.
+\begin{lemma}\label{cone:laplace}
+Let $Z$ and $Z'$ be localized. For $t\to\infty$
+\[
+ \Big(\frac t{2\pi m}\Big)^{\mathfrak d/2}e^{mt}\,\langle Z,e^{-tH}Z'\rangle\ \longrightarrow\ \langle\mathsf m_Z,\mathsf m_{Z'}\rangle .
+\]
+\end{lemma}
+\begin{proof}
+There is $\delta>0$ such that $\chi_1=1$ on $[m,m+\delta]$. The vectors $e^{-H}Z$ and $e^{-H}Z'$ are in $\cH\ominus\C\Omega$ and have energies of at least $m$. So $\langle Z,(1-\chi_1(H))e^{-tH}Z'\rangle$ is at most $Ce^{-(m+\delta)t}$. For the rest let $\mathsf z=\Pi_m\chi(H)Z$ and $\mathsf z'=\Pi_m\chi(H)Z'$ be as in the last proof. If $\chi_1$ is not zero at an energy $(M^2+|P|^2)^{1/2}$, where $M$ is in the spectrum of the mass operator, then $M=m$. So with $E(P)=(m^2+|P|^2)^{1/2}$
+\[
+ \langle Z,\chi_1(H)e^{-tH}Z'\rangle=\int\chi_1(E(P))\,e^{-tE(P)}\,\varphi(P)\,dP,\qquad\varphi(P)=\big\langle\mathsf z(P),\mathsf z'(P)\big\rangle .
+\]
+The function $\varphi$ is integrable, it is continuous at $P=0$, and $\varphi(0)=\langle\mathsf m_Z,\mathsf m_{Z'}\rangle$ by \eqref{cone:m}. For $t\to\infty$ only a neighborhood of $P=0$ matters, and $E(P)=m+\frac{|P|^2}{2m}+O(|P|^4)$. Now replace $P$ by $P\,(m/t)^{1/2}$.
+\end{proof}
+The complex conjugation of functions of the rows commutes with $H$, $U(x)$ and $E_A$. We call a class in $\mathcal K$ real, if it has a representative of real functions. Let
+\[
+ \mathfrak e_\R\subset\mathfrak e
+\]
+be the set of the vectors $\mathsf m_F$, where $F$ is a real element of $E_Q\mathcal K$ and $Q$ is bounded. This is a real vector space.
+\begin{lemma}\label{cone:span}
+The scalar products of vectors in $\mathfrak e_\R$ are real, and $\mathfrak e_\R$ spans $\mathfrak e$ over $\C$. So $\dim_\R\mathfrak e_\R=\dim_\C\mathfrak e$.
+\end{lemma}
+\begin{proof}
+The first claim follows from Lemma~\ref{cone:laplace}. Let $\mathsf A$ be a bounded continuous function of finitely many smeared fields, with smooth tests of compact support at positive times over a bounded region $A$. Its vector in $\cH$ is represented by the conditional means of $\mathsf A$ given the row at the time zero. Let $Z$ be this vector without its vacuum part. By \eqref{cone:slab} $Z$ is localized. We first show that the vectors $\mathsf m_Z$ for these $Z$ span $\mathfrak e$ (the following argument is that of \cite[Lemma~3.7]{GoelUniquePhi4}, adapted to the present bounded continuous observables). Suppose not. Spatial rotations map such functionals $\mathsf A$ to functionals of the same kind, so the span is invariant under the generator $\mathsf S$ of spatial rotations on $\mathfrak h$ (when $\mathfrak d=2$). Hence there is a unit vector $e\in\mathfrak e$, an eigenvector of $\mathsf S$ when $\mathfrak d=2$, that is orthogonal to all $\mathsf m_Z$. For each such $\mathsf A$ and $Z=(\mathsf A\Omega)^\circ$ the continuous function $f_{\mathsf A}(P)=\langle e,(\Pi_m\chi(H)Z)(P)\rangle$ vanishes at $P=0$, and does not depend on $\chi$ where $\omega=(m^2+|P|^2)^{1/2}$ lies in the interval where $\chi=1$; varying $\chi$ defines $f_{\mathsf A}(P)$ for all $P$. Let $u\in\R^{\mathfrak d}$ be a unit vector and let $\mathsf A_\zeta$ be $\mathsf A$ rotated by the angle $\zeta$ in the plane of $u$ and time. For real $|\zeta|\le\alpha$ (with $\alpha>0$ depending on $\mathsf A$) the tests stay at positive times, so $f_{\mathsf A_\zeta}(0)=0$, and by \ref{cone:C1} and \ref{cone:C6} (\cite[Proposition~4.2]{GoelHighTemp}) $\mathsf A_\zeta\Omega=e^{\zeta K_u}\mathsf A\Omega$. On the component of $e$, $K_u$ acts as $i(\omega\partial_u+\frac12\partial_u\omega)+b_u$ with a smooth real function $b_u(P)$ (\cite[Lemma~6.2]{GoelHighTemp}). Writing $P=(P_u,P_\perp)$ with rapidity $\xi$ ($P_u=(m^2+|P_\perp|^2)^{1/2}\sinh\xi$, $\omega\partial_u=\partial_\xi$), there is a smooth real $\phi(\xi,P_\perp)$ such that $K_u$ acts on $\mathsf f_{\mathsf A}=e^{i\phi}\omega^{1/2}f_{\mathsf A}$ as $i\partial_\xi$. For any smooth compactly supported $\vartheta(P_\perp)$, the function $\mathsf q_\vartheta(\xi)=\int\vartheta(P_\perp)\mathsf f_{\mathsf A}(\xi,P_\perp)\,dP_\perp$ continues analytically to $|\operatorname{Im}\xi|<\alpha$ with $\mathsf q_\vartheta(\xi+i\zeta)=\int\vartheta\,\mathsf f_{\mathsf A_\zeta}(\xi,P_\perp)\,dP_\perp$. For $|\zeta|\le\frac\alpha2$ the tests of $\mathsf A_\zeta$ stay in a fixed compact subset of $\{x_0>0\}$ and $\E|\mathsf A_\zeta|^2=\E|\mathsf A|^2$, so \eqref{cone:slab} and the local $H^2$ bounds above are uniform in $\zeta$. Letting $\vartheta\ge0$ converge to the delta function at $P_\perp=0$, Montel's and Vitali's theorems show that $\mathsf f_{\mathsf A}(\xi,0)$ is analytic in $|\operatorname{Im}\xi|<\frac\alpha2$ and vanishes at $\xi=i\zeta$, hence identically (for $\mathfrak d=1$ there is no $P_\perp$ or $\vartheta$). As $u$ is arbitrary, $f_{\mathsf A}=0$ for all such $\mathsf A$, which span a dense subspace of $\cH$, contradicting $e\ne0$. Now let $u\in\mathfrak e$ be orthogonal to $\mathfrak e_\R$, and write $u$ as a linear combination of vectors $\mathsf m_{Z_i}$ with such $Z_i$. For each $Z$ the vectors $Z_s=E_{A^s}Z$ belong to $E_{A^s}\mathcal K$, so $\langle\mathsf m_{Z_s},u\rangle=0$. By Lemma~\ref{cone:zero}
+\[
+ (2\pi)^{\mathfrak d}\langle\mathsf m_Z-\mathsf m_{Z_s},\mathsf m_{Z_i}\rangle=\int\langle Z-Z_s,U(x)\chi_1(H)Z_i\rangle\,dx .
+\]
+Here the integrand tends to zero for $s\to\infty$. It is at most $C\exp(-c|x|^\gamma)$, uniformly in $s$, since the $Z-Z_s$ are localized near $A$ with a common factor and a common rate. So $\langle\mathsf m_Z,u\rangle=0$ for all $Z$, and $u=0$. The last claim follows, because an orthonormal basis of $\mathfrak e_\R$ is one of $\mathfrak e$.
+\end{proof}
+
+\subsection{The functions that belong to a vector}\label{cone:functions}
+\begin{lemma}\label{cone:rep}
+Let $Q$ be covered by $p<\infty$ tiles. For every $u\in\mathfrak e$ there is exactly one $f_u^Q\in E_Q\mathcal K$ with
+\begin{equation}\label{cone:deff}
+ \langle F,f_u^Q\rangle=(2\pi)^{\mathfrak d}\,\langle\mathsf m_F,u\rangle\qquad\text{for all }F\in E_Q\mathcal K .
+\end{equation}
+It is linear in $u$ and orthogonal to the constants, $\|f_u^Q\|\le C\,p\,\|u\|$, and $E_{Q'}f_u^Q=f_u^{Q'}$ for $Q'\subset Q$. If $u\in\mathfrak e_\R$, then $f_u^Q$ is real. If $u=\mathsf m_Z$ for a localized $Z$, then
+\begin{equation}\label{cone:intf}
+ f_u^Q=\int E_QU(x)\chi_1(H)Z\,dx .
+\end{equation}
+\end{lemma}
+\begin{proof}
+There is at most one such vector, since $F$ runs through $E_Q\mathcal K$. Let $u=\mathsf m_Z$ and $V=\chi_1(H)Z\in\cH$. By Lemma~\ref{cone:overlap}(i), for $X=Q$, $\|E_QU(x)V\|\le C\exp(-c\operatorname{dist}(x,Q)^\gamma)$ with constants that depend on $Z$, but not on $Q$. The function $x\mapsto U(x)V$ is continuous in norm, because $V\in\cH$. So the integral in \eqref{cone:intf} converges in norm, and its norm is at most $Cp$. By Lemma~\ref{cone:zero} it has the property \eqref{cone:deff}. By Lemma~\ref{cone:span} there is a basis of $\mathfrak e$ of vectors of the form $\mathsf m_Z$. This gives the existence for all $u$, the linearity and the bound for the norm. The other claims follow from \eqref{cone:deff}. For the last one but one note that $\langle F,f_u^Q\rangle$ is real for all real $F$, if $u\in\mathfrak e_\R$.
+\end{proof}
+In words, $f_u^Q$ is the signal in the region $Q$ that comes from a particle in the state $u$ with momentum zero, which was created a long time ago. For large cubes the scalar products of these functions are the ones of the vectors, times the volume.
+\begin{lemma}[Large cubes]\label{cone:big}
+Let $Q$ be a cube of side $r\in\N$. For $v,w\in\mathfrak e$ of norm at most one and large $r$
+\[
+ \langle f_w^Q,f_v^Q\rangle=(2\pi)^{\mathfrak d}\,r^{\mathfrak d}\,\langle w,v\rangle+O\big(r^{\mathfrak d-1}(\log r)^{2/\gamma}\big).
+\]
+\end{lemma}
+\begin{proof}
+By linearity we may assume that $w=\mathsf m_W$ and $v=\mathsf m_Z$ belong to a fixed finite set of localized vectors $W,Z$, all of them localized near a cube $A$ about the origin. Let $V=\chi_1(H)Z$, $V'=\chi_1(H)W$ and $\ell=(\log r)^{2/\gamma}$. By \eqref{cone:intf} $\langle f_w^Q,f_v^Q\rangle=\int\mathsf I(y)\,dy$ with $\mathsf I(y)=\int\langle E_QU(y)V',U(x)V\rangle\,dx$. By Lemma~\ref{cone:overlap}(ii) the integrand is at most $C\exp(-c|x-y|^\gamma)$, and the same is true with $1-E_Q$ in place of $E_Q$. The constants do not depend on $Q$ and $y$. So $|\mathsf I(y)|\le C$. More precisely, if $\|E_QU(y)V'\|\le\eta\le1$, then $|\mathsf I(y)|\le C\int\min(\eta,\exp(-c|x-y|^\gamma))\,dx\le C\sqrt\eta$, and the same bound holds for the integral with $1-E_Q$. Let $y\in Q$ have the distance at least $\ell$ from the complement of $Q$. Then $\|(1-E_Q)U(y)V'\|\le C\exp(-c\,\ell^\gamma)$ by Lemma~\ref{cone:overlap}(i), since $Q$ contains $(A+y)^{\ell/2}$. So by Lemma~\ref{cone:zero}, with $\chi_1^2$,
+\[
+ \mathsf I(y)=\int\langle U(y)V',U(x)V\rangle\,dx+O\big(e^{-c(\log r)^2}\big)=(2\pi)^{\mathfrak d}\langle w,v\rangle+O\big(e^{-c(\log r)^2}\big).
+\]
+If $y\notin Q$ has the distance $D\ge\ell$ from $Q$, then $\|E_QU(y)V'\|\le C\exp(-cD^\gamma)$, and $|\mathsf I(y)|\le C\exp(-cD^\gamma)$. The other points $y$ form a set of volume $O(r^{\mathfrak d-1}\ell)$.
+\end{proof}
+
+\subsection{Increasing functions}\label{cone:increasing}
+A function of finitely many spins is \emph{increasing}, if it does not decrease when a spin is changed from $-1$ to $+1$. The joint law of finitely many spins of our models is \emph{log-supermodular},
+\begin{equation}\label{cone:lattice}
+ \Pp_R(\sigma\vee\sigma')\,\Pp_R(\sigma\wedge\sigma')\ge\Pp_R(\sigma)\,\Pp_R(\sigma') ,
+\end{equation}
+where $\vee$ and $\wedge$ are the maximum and the minimum at each site. For all spins in a finite volume this is clear, since the couplings are ferromagnetic, and it passes to marginals \cite{KarlinRinott} and to limits. So increasing functions have nonnegative covariances \cite{FKG}, and the conditional mean of an increasing function, given some of the spins, is an increasing function of these spins.
+
+For a bounded $Q$ let $\mathcal I_R^Q\subset L^2(\pi_R)$ be the set of the real increasing functions of the spins of the row in $Q$. This is a closed convex cone in a space of finite dimension. Let $\mathcal I^Q\subset E_Q\mathcal K$ be the set of the classes with a representative $(F_R)$ such that $F_R\in\mathcal I_R^Q$ for all $R$. This is a closed convex cone too. Indeed, if $F$ is the limit of the $F^{(n)}\in\mathcal I^Q$, then the distance of $F_R$ from $\mathcal I_R^Q$ has the limit zero, and we may replace $F_R$ by its projection to $\mathcal I_R^Q$. We stress that the functions $F_R$ are arbitrary at the scale of the lattice. Let
+\[
+ \mathsf C=\overline{\{\mathsf m_F:F\in\mathcal I^Q,\ Q\text{ bounded}\}}\subset\mathfrak e_\R,\qquad\mathsf C^*=\{v\in\mathfrak e_\R:\langle u,v\rangle\ge0\text{ for all }u\in\mathsf C\} .
+\]
+$\mathsf C$ is a closed convex cone, since $\mathcal I^Q\subset\mathcal I^{Q'}$ for $Q\subset Q'$. The cone $\mathsf C^*$ is its \emph{dual cone}.
+\begin{theorem}\label{cone:main}
+$\mathsf C$ is self-dual, $\mathsf C^*=\mathsf C$, and it spans $\mathfrak e_\R$. For every $u\in\mathsf C$ and every bounded $Q$ the function $f_u^Q$ is increasing, that is, $f_u^Q\in\mathcal I^Q$.
+\end{theorem}
+Before the proof we say why this helps.
+\begin{lemma}\label{cone:orth}
+Let $\mathsf C$ be a closed convex cone in a real Euclidean space $\mathcal V$ of finite dimension with $\mathsf C^*=\mathsf C$. If $\dim\mathcal V\ge2$, there are two nonzero vectors in $\mathsf C$ that are orthogonal to each other.
+\end{lemma}
+\begin{proof}
+If $u$ and $-u$ are in $\mathsf C$, then $-\|u\|^2=\langle u,-u\rangle\ge0$. So $\mathsf C$ contains no line, and $\mathsf C\ne\mathcal V$. Also $\mathsf C\ne\{0\}$, since the dual cone of $\{0\}$ is $\mathcal V$. As $\mathcal V\setminus\{0\}$ is connected, there is a boundary point $u\ne0$ of $\mathsf C$, and $u\in\mathsf C$. A supporting hyperplane at $u$ gives $w\ne0$ with $\langle w,u\rangle=0$ and $\langle w,u'\rangle\ge0$ for all $u'\in\mathsf C$. So $w\in\mathsf C^*=\mathsf C$.
+\end{proof}
+Hence $\dim\mathfrak e=1$ follows, if no two nonzero vectors of $\mathsf C$ are orthogonal. This is shown in the next sections.
+
+\begin{proof}[Proof of Theorem~\ref{cone:main}, first part]
+\emph{1. $\mathsf C\subset\mathsf C^*$.} Let $F\in\mathcal I^Q$ and $G\in\mathcal I^{Q'}$. Then $\langle F^\circ,e^{-tH}G^\circ\rangle$ is a limit of covariances of increasing functions of the spins of two rows. So it is not negative, and by Lemma~\ref{cone:laplace} $\langle\mathsf m_F,\mathsf m_G\rangle\ge0$.
+
+\emph{2. The functions $f_u^Q$ are increasing.} Let $u=\mathsf m_G$ with $G\in\mathcal I^{Q'}$. For $t\ge1$ let $\phi_t=(2\pi)^{\mathfrak d}\,(t/2\pi m)^{\mathfrak d/2}\,e^{mt}\,E_Qe^{-tH}G^\circ$. The class $E_Qe^{-tH}G$ is represented by the conditional means of increasing functions of the row at the time $t$, given the spins in $Q$ at the time zero. So $\phi_t\in\mathcal I^Q$. By Lemma~\ref{cone:laplace} and \eqref{cone:deff} $\langle F,\phi_t\rangle\to\langle F,f_u^Q\rangle$ for $t\to\infty$ and every $F\in E_Q\mathcal K$. A closed convex set is weakly closed, so $f_u^Q\in\mathcal I^Q$. For the other $u\in\mathsf C$ use that $f_u^Q$ is continuous in $u$.
+
+\emph{3. $\mathsf C$ spans $\mathfrak e_\R$.} Let $u\in\mathfrak e_\R$ be orthogonal to $\mathsf C$. So $\langle F,f_u^Q\rangle=0$ for all $F\in\mathcal I^Q$ and all $Q$. Let $\mathsf A=\Psi(X(\psi_1),\dots,X(\psi_n))$ with a bounded real function $\Psi$ that has a Lipschitz constant $L$ with respect to the sum of the absolute values, and with smooth tests of compact support at positive times. On the lattice $\mathsf B=L\sum_iX_R(|\psi_i|)$ is increasing, and so are $\mathsf B+\mathsf A$ and $\mathsf B-\mathsf A$. Their second moments are bounded by \ref{cone:C1}. The conditional means of $\mathsf B\pm\mathsf A$ given the spins of the row in $Q$ are increasing. So $f_u^Q$ is orthogonal to their classes, and hence to the vector of $\mathsf A$. These vectors span a dense subspace of $\cH$. So $f_u^Q$ is orthogonal to $\cH$. Write $u$ as a linear combination of vectors $\mathsf m_{Z_i}$ with localized $Z_i$. By \eqref{cone:intf} $\|f_u^Q\|^2$ is the same linear combination of the integrals of $\langle f_u^Q,U(x)\chi_1(H)Z_i\rangle$, and these numbers are zero, since $\chi_1(H)Z_i\in\cH$. So $f_u^Q=0$ for all $Q$, and by \eqref{cone:deff} $u$ is orthogonal to $\mathfrak e_\R$. Hence $u=0$.
+\end{proof}
+
+\subsection{The vector of the field}\label{cone:fieldsec}
+On the lattice let $X_{0,R}(g)=S^{-1}R\sum_xg(x/R)\,\sigma_x$, where the sum runs over the sites of the row at the time zero and $S=S_R$ is the normalization of the field. So the sum of these numbers over the rows, multiplied by the distance $\frac1R$ of the rows, is the smeared field. In this subsection we suppose that for every unit cube $A$
+\begin{equation}\label{cone:rows}
+ S^{-2}R^{2+\mathfrak d}\,\sup_{x\in A}\sum_{y\in A}\Cov_R(\sigma_x,\sigma_y)\le C_A .
+\end{equation}
+In our theories this is so for unit cubes, see \eqref{ball:X}. By Schur's test the variance of $X_{0,R}(g)$ is at most $C_A$ times the mean $R^{-\mathfrak d}\sum_x|g(x/R)|^2$ for functions $g$ supported in a unit cube $A$, and hence (by covering any bounded region $A$ by finitely many unit cubes, splitting $g$, and using the triangle inequality in $L^2$) for functions $g$ supported in any bounded region $A$ as well. So the $X_{0,R}(g)-\E_RX_{0,R}(g)$ define a vector $X_0(g)^\circ\in E_A\mathcal K$, if $g$ is a uniform limit of step functions, and $U(x)X_0(g)^\circ=X_0(g(\cdot-x))^\circ$, since a translation by less than one lattice step changes a step function on a thin set only. For the same reason it does not matter whether the faces of a box belong to it.
+\begin{lemma}\label{cone:field}
+There is a vector $\mathsf x\in\mathsf C$ with $\mathsf m_{X_0(g)}=\big(\int g\big)\,\mathsf x$ for all these functions $g$. If $u\in\mathsf C$ and $u\ne0$, then $\langle\mathsf x,u\rangle>0$.
+\end{lemma}
+\begin{proof}
+Let $g=\one_b$ for a box $b$. Then $X_0(g)$ is increasing, and $\mathsf m_{X_0(g)}\in\mathsf C$. For each $u\in\mathsf C$ the number $\langle\mathsf m_{X_0(\one_b)},u\rangle\ge0$ is additive in $b$ and invariant under translations. So it is a multiple of the volume of $b$. Since $\mathsf C$ spans $\mathfrak e_\R$, this gives $\mathsf x$, and by \eqref{cone:deff} $\mathsf m_{X_0(g)}$ depends continuously on $g$ in the supremum norm.
+
+Now let $u\in\mathsf C$ with $\langle\mathsf x,u\rangle=0$. We show that $u=0$. Let $\mathsf A$ and $\mathsf B$ be as in step 3 of the last proof. Let $A$ be a bounded region containing the spatial supports of the $\psi_i$, and let $[\tau_1,\tau_2]\subset(0,\infty)$ contain their time supports. By \eqref{cone:rows} the map $\tau\mapsto X_0(g_\tau)^\circ\in E_A\mathcal K$ with $g_\tau=L\sum_i|\psi_i(\tau,\cdot)|$ is norm continuous, and on $[\tau_1,\tau_2]$ the spectral interpolations $e^{-\tau H_R}$ are uniformly Lipschitz in operator norm (with rounding error $O_{\tau_1}(1/R)$). Hence the lattice sums representing the conditional mean of $\mathsf B-\E_R\mathsf B$ converge in $\mathcal K$ to the Hilbert-space integral $\int_{\tau_1}^{\tau_2}e^{-\tau H}X_0(g_\tau)^\circ\,d\tau$. Moreover, for every $F\in E_A\mathcal K$, Lemma~\ref{cone:overlap}(ii) (with $\chi_1^2$) and Fourier inversion give
+\[
+ \sup_P\|(\chi_1(H)F^\circ)(P)\|^2\le(2\pi)^{-\mathfrak d}\int|\langle F^\circ,U(x)\chi_1(H)^2F^\circ\rangle|\,dx\le C_A\|F^\circ\|^2 ,
+\]
+and multiplying by $e^{-\tau(M^2+|P|^2)^{1/2}}$ does not increase this bound. Thus evaluation of the $\chi_1(H)$-cutoff wave function at momentum zero is a bounded linear map on $E_A\mathcal K$ and passes under the integral, with multiplier $e^{-m\tau}$ on the mass-$m$ fiber (also for $0<\tau<1$). So $\mathsf m_{\mathsf B}=\int_{\tau_1}^{\tau_2}e^{-m\tau}\big(\int g_\tau\big)d\tau\ \mathsf x$, and $\langle\mathsf m_{\mathsf B},u\rangle=0$. For $Q\subset Q''$ the functions $f_u^{Q''}$ and $\mathsf B$ are increasing, and the law of the other spins, given the ones in $Q$, is associated. Hence
+\[
+ 0\le\langle f_u^Q,\mathsf B\rangle=\langle E_Qf_u^{Q''},E_Q\mathsf B\rangle\le\langle f_u^{Q''},\mathsf B\rangle=(2\pi)^{\mathfrak d}\langle u,\mathsf m_{E_{Q''}\mathsf B}\rangle ,
+\]
+and for large cubes $Q''$ the right side tends to $(2\pi)^{\mathfrak d}\langle u,\mathsf m_{\mathsf B}\rangle=0$, as in the proof of Lemma~\ref{cone:span}. So $\langle f_u^Q,\mathsf B\rangle=0$ for all $Q$. By association $\langle f_u^Q,\mathsf B\pm\mathsf A\rangle\ge0$. So $\langle f_u^Q,\mathsf A\rangle=0$ for all $\mathsf A$, and $u=0$ as in step 3 of the last proof.
+\end{proof}
+
+\subsection{The dual cone is not larger}\label{cone:dual}
+This is the main step. We look at a \emph{fixed} region $Q$ at the times $0$ and $t$, and $t$ tends to infinity. For an assignment $\omega$ of the spins in $Q$ at the time zero let $\alpha_\omega$ be the density in \ref{cone:C2}, the one of the row at the time $s_0$, given $\omega$. By \eqref{cone:dens} $0\le\alpha_\omega\le C_Q$, and by \eqref{cone:loc} it depends mainly on the spins near $Q$, uniformly in $\omega$ and $R$. This is all that we need to know about the density. It holds for every $\omega$, also for very unlikely ones.
+
+For functions $\mathsf g$ and $\mathsf g'$ on $Q$ let $\E_R[\mathsf g(\sigma_0)\,\mathsf g'(\sigma_t)]$ be the mean value of the product, where $\mathsf g$ is taken for the row at the time zero and $\mathsf g'$ for the row at the time $t$. The \emph{dual cone} of $\mathcal I_R^Q$ is the set of the real functions $\mathsf g$ on $Q$ with $\E_R[\mathsf gF]\ge0$ for all $F\in\mathcal I_R^Q$.
+\begin{lemma}\label{cone:second}
+Let $Q$ be bounded. There is a constant $C_Q'$ such that for all bounded sequences $(\mathsf g_R)$ and $(\mathsf g'_R)$ of functions in the dual cones of $\mathcal I_R^Q$ and all large $t$
+\[
+ \lim\E_R\big[\mathsf g_R(\sigma_0)\,\mathsf g'_R(\sigma_t)\big]\ \ge\ -C_Q'\,e^{-2mt}\,\lim\|\mathsf g_R\|\,\lim\|\mathsf g_R'\| .
+\]
+\end{lemma}
+\begin{proof}
+Let $\mu$ be the law of the spins of a row in $Q$ at the scale $R$, and let $\mathsf p(\eta,\omega)$ be the density of the joint law of the spins $\eta$ in $Q$ at the time $t$ and $\omega$ in $Q$ at the time zero, with respect to $\mu\otimes\mu$.
+
+\emph{1. The density is close to one.} By reflection in time $\alpha_\eta$ is also the density of the law of the row at the time $t-s_0$, given $\eta$ at the time $t$. By the Markov property and Bayes' formula
+\[
+ \mathsf p(\eta,\omega)=\big\langle\alpha_\omega,e^{-(t-2s_0)H_R}\alpha_\eta\big\rangle=1+\big\langle\alpha_\omega-1,e^{-(t-2s_0)H_R}(\alpha_\eta-1)\big\rangle .
+\]
+Let $\mathsf q_R$ be the maximum of $|\mathsf p-1|$ over all assignments. We claim that $\lim\mathsf q_R\le C_Q^2\,e^{-m(t-2s_0)}$. For each $R$ choose assignments $\omega_R$ and $\eta_R$ for which the maximum is attained. The sequences $\alpha_{\omega_R}-1$ and $\alpha_{\eta_R}-1$ define two vectors in $\mathcal K$. They are orthogonal to the constants, their norms are at most $C_Q$, and by \eqref{cone:loc} they are limits of vectors in the spaces $E_{Q^l}\mathcal K$ for $l\to\infty$. So \eqref{cone:gap} proves the claim. Let $t$ be so large that $C_Q^2e^{-m(t-2s_0)}<\frac12$. We fix an $R$ with $\mathsf q=\mathsf q_R\le\frac12$ and write $\mathsf g,\mathsf g'$ for $\mathsf g_R,\mathsf g_R'$.
+
+\emph{2. Transport.} Since the constants $1$ and $-1$ are increasing, $\mathsf g$ has the mean value zero. So its positive part $\mathsf g_+$ and its negative part $\mathsf g_-$ have the same mean value $\mathsf N=\frac12\E_R|\mathsf g|\le\frac12\|\mathsf g\|$. For every increasing $F$ we have $\int F\mathsf g_+d\mu\ge\int F\mathsf g_-d\mu$. By Strassen's theorem \cite{Strassen} there is a measure $\mathsf n$ of mass $\mathsf N$ on the pairs $(\omega,\omega')$ with $\omega\le\omega'$, with the marginals $\mathsf g_-\mu$ and $\mathsf g_+\mu$. So $\int F\mathsf g\,d\mu=\int(F(\omega')-F(\omega))\,\mathsf n(d\omega,d\omega')$ for \emph{all} functions $F$ on $Q$. Let $\mathsf n'$ be the measure on the pairs $\eta\le\eta'$ that belongs to $\mathsf g'$. Then
+\[
+ \E_R\big[\mathsf g(\sigma_0)\mathsf g'(\sigma_t)\big]=\int\!\!\int\big(\mathsf p(\eta',\omega')-\mathsf p(\eta',\omega)-\mathsf p(\eta,\omega')+\mathsf p(\eta,\omega)\big)\,\mathsf n(d\omega,d\omega')\,\mathsf n'(d\eta,d\eta') .
+\]
+
+\emph{3. The second difference.} The pairs $(\eta',\omega)$ and $(\eta,\omega')$ have the maximum $(\eta',\omega')$ and the minimum $(\eta,\omega)$. In \eqref{cone:lattice} for the spins in $Q$ at the times $t$ and zero the weights of $\mu\otimes\mu$ are the same on both sides. So with $\mathsf a=\mathsf p(\eta',\omega')$, $\mathsf b=\mathsf p(\eta',\omega)$, $\mathsf c=\mathsf p(\eta,\omega')$ and $\mathsf d=\mathsf p(\eta,\omega)$ we have $\mathsf a\mathsf d\ge\mathsf b\mathsf c$, and
+\begin{equation}\label{cone:abcd}
+ \mathsf a-\mathsf b-\mathsf c+\mathsf d=\frac{\mathsf a\mathsf d-\mathsf b\mathsf c}{\mathsf d}+\frac{(\mathsf b-\mathsf d)(\mathsf c-\mathsf d)}{\mathsf d}\ \ge\ -\frac{(2\mathsf q)^2}{1-\mathsf q}\ \ge\ -8\,\mathsf q^2 .
+\end{equation}
+The masses of $\mathsf n$ and $\mathsf n'$ are at most $\frac12\|\mathsf g\|$ and $\frac12\|\mathsf g'\|$. So the mean value is at least $-2\,\mathsf q_R^2\,\|\mathsf g_R\|\,\|\mathsf g_R'\|$. Take the limit in $R$.
+\end{proof}
+Thus after the lattice limit the possible negative error is $O_Q(e^{-2mt})$, which vanishes under the scaling $t^{\mathfrak d/2}e^{mt}$, while $t^{\mathfrak d/2}e^{mt}\langle f_w^Q,e^{-tH}f_v^Q\rangle$ has a finite limit.
+\begin{proof}[Proof of Theorem~\ref{cone:main}, second part]
+Let $w,v\in\mathsf C^*$. We show that $\langle w,v\rangle\ge0$. Then each $v\in\mathsf C^*$ is in the dual cone of $\mathsf C^*$, and this is $\mathsf C$, since $\mathsf C$ is a closed convex cone.
+
+\emph{1. The functions $f_w^Q$ belong to the dual cones on the lattice.} Let $Q$ be bounded and $(f_R)$ a representative of $f_w^Q$ of real functions of the spins in $Q$. By Moreau's theorem \cite{Moreau} $f_R=\mathsf g_R-G_R$, where $\mathsf g_R$ is in the dual cone of $\mathcal I_R^Q$, $G_R\in\mathcal I_R^Q$, and $\E_R[\mathsf g_RG_R]=0$. So $\|G_R\|\le\|f_R\|$ and $\|G_R\|^2=-\E_R[f_RG_R]$. Let $G\in\mathcal I^Q$ be the class of $(G_R)$. Then
+\[
+ \|G\|^2=-\langle G,f_w^Q\rangle=-(2\pi)^{\mathfrak d}\langle\mathsf m_G,w\rangle\le0 ,
+\]
+since $\mathsf m_G\in\mathsf C$ and $w\in\mathsf C^*$. So $G=0$, and $(\mathsf g_R)$ is a representative of $f_w^Q$ too.
+
+\emph{2. A fixed region, and $t\to\infty$.} Take such representatives $(\mathsf g_R)$ of $f_w^Q$ and $(\mathsf g'_R)$ of $f_v^Q$. By Lemma~\ref{cone:second} $\langle f_w^Q,e^{-tH}f_v^Q\rangle\ge-C\,e^{-2mt}$ for large $t$, with a constant that depends on $Q$. We multiply by $t^{\mathfrak d/2}e^{mt}$ and let $t\to\infty$. By Lemma~\ref{cone:laplace}
+\begin{equation}\label{cone:fixed}
+ \langle w_Q,v_Q\rangle\ge0\qquad\text{for }w_Q=\mathsf m_{f_w^Q},\ v_Q=\mathsf m_{f_v^Q} .
+\end{equation}
+
+\emph{3. Large cubes.} Let $Q$ be a cube of side $r$. For $u\in\mathfrak e$ we have $(2\pi)^{\mathfrak d}\langle w_Q,u\rangle=\langle f_w^Q,f_u^Q\rangle$ by \eqref{cone:deff}. By Lemma~\ref{cone:big} this is $(2\pi)^{\mathfrak d}\,r^{\mathfrak d}\,(\langle w,u\rangle+o(1))$. So $r^{-\mathfrak d}w_Q\to w$ and $r^{-\mathfrak d}v_Q\to v$ for $r\to\infty$, and \eqref{cone:fixed} gives $\langle w,v\rangle\ge0$.
+\end{proof}
+\begin{remark}\label{cone:tests}
+\emph{What the theorem does not say.} Theorem~\ref{cone:main} holds for two independent copies of a theory too, with the increasing functions of both fields. If one copy has one lightest particle, $\mathfrak e_\R$ has the dimension two for the pair, and $\mathsf C$ is a quadrant. So one more property of the theory is needed. In the next sections it is this one: only one signal of the lowest order enters a small region.
+\end{remark}
+
+\subsection{From a large cube to small regions}\label{tra:sec}
+Let $u,w\in\mathsf C$. If they are orthogonal, then the functions $f_u^b$ and $f_w^b$ are orthogonal too, for every bounded region $b$ of the row, however small it is.
+\begin{proposition}\label{tra:main}
+Let $u,w\in\mathsf C$ and $\langle u,w\rangle=0$. Then $\langle f_u^b,f_w^b\rangle=0$ for every bounded region $b$ of the row.
+\end{proposition}
+\emph{The idea.} A large cube of side $r$ contains of the order $r^{\mathfrak d}$ distant copies of $b$. If each of them contributed a fixed positive number to $\langle f_u^Q,f_w^Q\rangle$, this product would be of the order $r^{\mathfrak d}$. But it is $(2\pi)^{\mathfrak d}r^{\mathfrak d}\langle u,w\rangle$ up to an error of a smaller order.
+\begin{proof}
+By association $\langle f_u^b,f_w^b\rangle\ge0$, since both functions are increasing (Theorem~\ref{cone:main}) and have the mean value zero. Let $b$ be contained in a cube of side $\mathsf l\ge1$. Constants $C,c>0$ may depend on $\mathsf l$, $u$ and $w$. Let $\rho\ge8\mathsf l$ be a large integer, let $Q$ be a cube of side $r\ge4\rho$, and let $b_1,\dots,b_N\subset Q$ be translates of $b$ by different vectors of $\rho\Z^{\mathfrak d}$, with $N\ge c(r/\rho)^{\mathfrak d}$. The distance of two of them is at least $\rho-\mathsf l\ge\frac78\rho$. Let $S_i=b_1\cup\dots\cup b_i$, $S_0=\varnothing$, $E_\varnothing=\langle\,\cdot\,\rangle$, and
+\[
+ \Delta_i=E_{S_i}-E_{S_{i-1}},\qquad P_i=E_{b_i}-E_\varnothing ,\qquad\text{so}\qquad P_if_u^Q=f_u^{b_i}.
+\]
+
+\emph{1. A sum over the copies.} Given the spins in $S_N$ the law of the other spins is associated, and $f_u^Q$ and $f_w^Q$ are increasing. So their conditional covariance is not negative, and
+\[
+ \langle f_u^Q,f_w^Q\rangle\ \ge\ \langle E_{S_N}f_u^Q,E_{S_N}f_w^Q\rangle=\sum_{i=1}^N\langle\Delta_if_u^Q,\Delta_if_w^Q\rangle .
+\]
+
+\emph{2. One copy does not feel the other ones.} We claim that
+\begin{equation}\label{tra:one}
+ \|\Delta_if_u^Q-f_u^{b_i}\|\le C\exp(-c\rho^\gamma),\qquad1\le i\le N,
+\end{equation}
+where $C$ and $c$ do not depend on $\rho$, $r$, $N$ and $i$. By Lemma~\ref{cone:rep} we may assume that $f_u^Q=\int E_QU(x)V\,dx$ with a smoothed vector $V=\chi_1(H)Z$, where $Z$ is localized near a cube $A$ about the origin. We have $S_i\subset Q$. So the left side is at most $\int\|(\Delta_i-P_i)U(x)V\|\,dx$. Let $D=\operatorname{dist}(x,b_i)$ and $s=\frac18\max(\rho,D)$, and let $B=(A+x)^s$. By Lemma~\ref{cone:overlap}(i) for the four sets $X=S_i,S_{i-1},b_i,\varnothing$, the vector $E_XU(x)V$ is $E_{X\cap B}U(x)V$ up to an error of $C\exp(-c\,s^\gamma)$. The points of $B$ have a distance of at most $s+C$ from $x$. If $D\ge\frac\rho2$, then $D\ge4s$, and $B$ does not meet $b_i$, if $\rho$ is large. So
+\[
+ S_i\cap B=S_{i-1}\cap B,\qquad b_i\cap B=\varnothing .
+\]
+If $D<\frac\rho2$, then $s=\frac\rho8$, and the distance of $x$ from the $b_j$ with $j<i$ is at least $\frac78\rho-\frac12\rho$. So for large $\rho$ the set $B$ does not meet $S_{i-1}$, and $S_i\cap B=b_i\cap B$. In both cases the four vectors $E_{X\cap B}U(x)V$ cancel in $(\Delta_i-P_i)U(x)V=(E_{S_i}-E_{S_{i-1}})U(x)V-(E_{b_i}-E_\varnothing)U(x)V$. Therefore
+\begin{equation}\label{tra:op}
+ \|(\Delta_i-P_i)U(x)V\|\le C\exp(-c\,s^\gamma) .
+\end{equation}
+The integral of this bound over $x$ is at most $C\rho^{\mathfrak d}\exp(-c\rho^\gamma)+C\int_{D\ge\rho/2}\exp(-cD^\gamma)\,dx$. With a smaller $c$ this gives \eqref{tra:one}.
+
+\emph{3. The end.} The norms of $f_u^{b_i}$ and $f_w^{b_i}$ do not depend on $i$, and $\langle f_u^{b_i},f_w^{b_i}\rangle=\langle f_u^b,f_w^b\rangle$. By steps 1 and 2, by Lemma~\ref{cone:big}, and since $\langle u,w\rangle=0$,
+\[
+ N\big(\langle f_u^b,f_w^b\rangle-C\exp(-c\rho^\gamma)\big)\le\langle f_u^Q,f_w^Q\rangle\le C\,r^{\mathfrak d-1}(\log r)^{2/\gamma} .
+\]
+We divide by $N\ge c(r/\rho)^{\mathfrak d}$. First let $r\to\infty$, and then $\rho\to\infty$.
+\end{proof}
+\begin{remark}
+Two increasing functions of associated variables whose covariance is zero are independent, by a formula of Hoeffding for the covariance. In particular, for orthogonal vectors $u,w\in\mathsf C$, the limiting joint distribution of increasing representatives of $f_u^b$ and $f_w^b$ is a product distribution for every $b$ (since the covariance of bounded increasing truncations lies between zero and the original covariance, so Hoeffding's formula applies to the limiting truncated variables). In two independent copies of a field this happens, when $u$ and $w$ belong to different copies.
+\end{remark}
+
+\section{Only one signal enters a small square}\label{sec:balls}
+Let $\mathfrak d$ be the number of the space dimensions, and let $b_s$ be the square $[0,s]^{\mathfrak d}$ in the row at the time zero (an interval for $\mathfrak d=1$). In this section we prove the last step.
+\begin{proposition}\label{ball:main}
+Suppose that \eqref{ball:A}, \eqref{ball:S} and \eqref{ball:step} below hold. Let $u,w\in\mathsf C$, $u\ne0$, $w\ne0$. For small $s$
+\[
+ \langle f_u^{b_s},f_w^{b_s}\rangle>0 .
+\]
+\end{proposition}
+Here is the idea. The functions $f_u^{b_s}$ and $f_w^{b_s}$ tell how a particle at rest, far away in the past, is seen in the small square $b_s$. A signal that comes from outside into a small square has to pass many shells, and in each shell a part of the information is lost. The field $X$ is the observable that loses least. If two different signals arrive, their determinant is smaller than the square of the size of the field, by a power of $s$. But both signals contain the field. So for small $s$ both are nearly multiples of the same function, with positive coefficients.
+
+\subsection{Determinants and shells}
+In this section $M$ denotes a ratio of radii (not the mass operator) and $\mathsf d(r,t)$ denotes a ratio of field normalizations; we retain $\mathfrak d$ for the spatial dimension, while $X$ denotes the field or a conditioning region according to context. We write $\Pp_R$ for the law of the spins with the scale $R$, and $\langle F,G\rangle$, $\|F\|$ for the scalar product and the norm in $L^2(\Pp_R)$. In this section we work with real functions of the spins (using absolute squares when operators are complexified). All lengths are in units of $R$ lattice steps. Let $Q_r$ be the cube $\{|x|_\infty\le r\}$ in space-time (in lattice statements, its intersection with the lattice $\frac1R\Z^{1+\mathfrak d}$), and let its \emph{outer boundary} be the set of lattice sites outside of $Q_r$ that have a nearest neighbor in $Q_r$. Let $A_r$ be a positive function of $r\in(0,1]$, which may depend on $R$, such that for some $p<\mathfrak d$
+\begin{equation}\label{ball:A}
+ c\le\frac{A_r}{A_t}\le C\Big(\frac tr\Big)^{p}\quad(\tfrac1R\le r\le t\le1),\qquad\Cov_R(\sigma_x,\sigma_y)\le C\,A_{|x-y|_\infty}\quad(\tfrac1R\le|x-y|_\infty\le1),
+\end{equation}
+and such that $A_{r+1/R}/A_r\to1$ for $R\to\infty$, uniformly for $r$ in compact subsets of $(0,1]$ with $r+\frac1R\le1$. We also suppose that the normalization of the field satisfies
+\begin{equation}\label{ball:S}
+ S^2\ge c\,R^{2\mathfrak d+2}A_1,\qquad A_{1/R}\ge c .
+\end{equation} Let $\mathsf d(r,t)=(A_t/A_r)^{1/2}$. So $\mathsf d(r,t)\,\mathsf d(t,t')=\mathsf d(r,t')$. For $r<t$ let
+\[
+ \mathsf T_{r,t}F=\E_R[F\mid\text{the spins outside of }Q_t]-\E_RF ,
+\]
+as an operator from the functions of the spins in $Q_r$ to functions of the spins outside of $Q_t$. On the lattice $\mathsf T_{r,t}F$ depends only on the spins on the outer boundary of $Q_t$, which lies in $Q_{t+1/R}$. By the Markov property
+\begin{equation}\label{ball:chain}
+ \mathsf T_{r,t'}=\mathsf T_{t+1/R,\,t'}\,\mathsf T_{r,t}\qquad(r<t,\ t+\tfrac1R<t').
+\end{equation}
+For an operator $\mathsf T$ let $\mathsf T^{\wedge2}$ be the operator $F_1\wedge F_2\mapsto\mathsf TF_1\wedge\mathsf TF_2$ on the antisymmetric part of the tensor product, where $F_1\wedge F_2=F_1\otimes F_2-F_2\otimes F_1$. Its norm is the product of the two largest singular values of $\mathsf T$. The estimate that we need is the following one. It says that at one fixed large ratio of two radii the second singular value is much smaller than the size of the field.
+\begin{equation}\label{ball:step}
+\begin{gathered}
+ \text{There are }M\ge2\text{ and }r_0\in(0,1]\text{ such that for every }s>0\\
+ \|\mathsf T_{r,Mr}^{\wedge2}\|\le\tfrac12\,\mathsf d(r,Mr)^2\qquad\text{for }s\le r\le\frac{r_0}M\text{ and }R\ge R_0(s).
+\end{gathered}
+\end{equation}
+\begin{lemma}\label{ball:det}
+Suppose \eqref{ball:A} and \eqref{ball:step}. There are $c,C>0$ such that for $s\in(0,r_0]$, large $R\ge R_0(s)$, all functions $F_1,F_2$ of the spins in $Q_s$ and all functions $L_1,L_2$ of the spins outside of $Q_1$
+\[
+ \Big|\det\big(\Cov_R(F_i,L_j)\big)_{i,j=1,2}\Big|\le C\,s^{c}\,\mathsf d(s,1)^2\,\|F_1\|\,\|F_2\|\,\|L_1\|\,\|L_2\| .
+\]
+\end{lemma}
+\begin{proof}
+Let $s_0=s$ and $s_{j+1}=Ms_j+\frac1R$, and let $J$ be the last index with $s_J\le r_0$. If $J=0$, then $s\ge\frac{r_0}{2M}$, and the claim is trivial for a large $C$, since the left side is at most $2\|F_1\|\|F_2\|\|L_1\|\|L_2\|$. Let $J\ge1$. Put $t=s_J-\frac1R=Ms_{J-1}$. By \eqref{ball:chain} $\mathsf T_{s,t}$ is the product of the $\mathsf T_{s_j,Ms_j}$ for $j<J$. For fixed $s$ and $R\to\infty$ the number $J$ is bounded, and $A_{s_{j+1}}/A_{Ms_j}\to1$. So by \eqref{ball:step} $\|\mathsf T_{s,t}^{\wedge2}\|\le2\cdot2^{-J}\,\mathsf d(s,t)^2$ for large $R$. Since $M^J\ge cr_0/s$ and $A_t\le CA_1$, this is at most $Cs^c\,\mathsf d(s,1)^2$. By the Markov property $\Cov_R(F_i,L_j)=\langle\mathsf T_{s,t}F_i,L_j\rangle$, for real functions. So the determinant is $\frac12\langle\mathsf T_{s,t}F_1\wedge\mathsf T_{s,t}F_2,\,L_1\wedge L_2\rangle$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{ball:main}}
+We need the function $f_u^{b_s}$ as a covariance with a function of distant spins. For functions on the same row we write $\Cov(F,G)=\langle F^\circ,G^\circ\rangle$; for functions $F_a,G_b$ on rows at times $a,b$, $\Cov(F_a,G_b)$ denotes the limit of their lattice covariance in the joint space-time law, namely $\langle F^\circ,e^{-|a-b|H}G^\circ\rangle$ for the corresponding one-row classes $F,G\in\mathcal K$.
+\begin{lemma}\label{ball:far}
+Let $u\in\mathfrak e_\R$. For $\varrho\ge2$ there is a function $\Theta_u=\Theta_u^\varrho$ of the spins in the row at the time $-2$ with $\|\Theta_u\|\le C\varrho^{C}\|u\|$ such that for all functions $F$ of the spins in the unit square of the row at the time zero
+\[
+ \big|\langle F,f_u^{b_1}\rangle-\Cov(F,\Theta_u)\big|\le C\exp(-c\,\varrho^\gamma)\,\|F\|\,\|u\| .
+\]
+\end{lemma}
+\begin{proof}
+We use the spaces and the vectors of Section~\ref{sec:cone}. Let $F'=e^{-2H}F^\circ$. This is the conditional mean of $F-\E F$ given the row at the time $-2$. By \eqref{cone:deff} $\langle F,f_u^{b_1}\rangle=(2\pi)^{\mathfrak d}\langle\mathsf m_F,u\rangle$, and $\mathsf m_F=e^{2m}\,\mathsf m_{F'}$. Let $A$ be the cube of side $2\varrho$ around the unit square in the row at the time $-2$, and $\Theta_u=e^{2m}f_u^A$, as a function of this row. The bound for its norm is contained in Lemma~\ref{cone:rep}, and
+\[
+ \Cov(F,\Theta_u)=e^{2m}\langle E_AF',f_u^A\rangle=(2\pi)^{\mathfrak d}e^{2m}\langle\mathsf m_{E_AF'},u\rangle .
+\]
+It remains to bound $\langle\mathsf m_\Phi,u\rangle$ for $\Phi=(1-E_A)F'$. By linearity we may assume that $\|F\|=1$ and that $u=\mathsf m_Z$ belongs to a fixed finite set of localized vectors $Z$. Let $V=\chi_1(H)Z$. By Lemma~\ref{cone:zero} $(2\pi)^{\mathfrak d}\langle\mathsf m_\Phi,u\rangle$ is the integral of $\langle\Phi,U(x)V\rangle$ over $x$. The vector $F'$ is a smoothed vector, and $F^\circ$ is localized near the unit square, with constants that do not depend on $F$. So by Lemma~\ref{cone:overlap}(i) $\|\Phi\|\le C\exp(-c\,\varrho^\gamma)$, and by part (ii) of this lemma $|\langle\Phi,U(x)V\rangle|\le C\exp(-c\,|x|^\gamma)$ for all $x$. The integral of the smaller one of these two bounds is at most $C\exp(-c\,\varrho^\gamma)$ with a smaller $c$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{ball:main}]
+By association the scalar product is not negative, because the two functions are limits of increasing functions. Suppose that it is zero. Let $\mathsf X_s=X_0(\one_{b_s})$ be the field in $b_s$, and $\mathsf x\in\mathsf C$ the vector with $\mathsf m_{X_0(g)}=(\int g)\,\mathsf x$ (Lemma~\ref{cone:field}). So
+\[
+ \langle\mathsf X_s,f_u^{b_s}\rangle=(2\pi)^{\mathfrak d}s^{\mathfrak d}\langle\mathsf x,u\rangle,\qquad\langle\mathsf x,u\rangle>0,\qquad\langle\mathsf x,w\rangle>0 .
+\]
+On the lattice $\mathsf X_s=S^{-1}R\sum_{x\in b_s}\sigma_x$. By \eqref{ball:A} and since $p<\mathfrak d$, the sum of $A_{\max(|x-y|_\infty,1/R)}$ over the $y\in b_s$ is at most $C(sR)^{\mathfrak d}A_s$ for each $x\in b_s$. For $s=1$ and with \eqref{ball:S} this gives \eqref{cone:rows} for unit cubes, and hence the variance bound for $X_{0,R}(g)$ on any bounded $A$ by splitting $g$ into its parts on the finitely many unit cubes that meet $A$ and using translation invariance and the triangle inequality in $L^2$. The variance of $\mathsf X_s$ is at most
+\begin{equation}\label{ball:X}
+ \frac{CR^2}{R^{2\mathfrak d+2}A_1}\sum_{x,y\in b_s}A_{\max(|x-y|_\infty,1/R)}\le C\,s^{2\mathfrak d}\,\frac{A_s}{A_1}=C\,s^{2\mathfrak d}\,\mathsf d(s,1)^{-2} .
+\end{equation}
+For every fixed $s\in(0,1]$, by \eqref{ball:A} the numbers $\mathsf d(s,1)=(A_1/A_s)^{1/2}$ lie in $[cs^{p/2},C]$ uniformly for $R\ge1/s$, so they have a strictly positive limit along the ultrafilter. In the limiting space $\mathcal K$ below we keep the notation $\mathsf d(s,1)$ for this ultralimit; thus $cs^{p/2}\le\mathsf d(s,1)\le C$ and $\|\mathsf X_s^\circ\|\le C\,s^{\mathfrak d}\,\mathsf d(s,1)^{-1}$. Let $f=f_w^{b_s}$. By the inequality of Cauchy and Schwarz
+\begin{equation}\label{ball:below}
+ \|f\|\ge\frac{\langle\mathsf X_s,f\rangle}{\Var(\mathsf X_s)^{1/2}}\ge c\,\langle\mathsf x,w\rangle\,\mathsf d(s,1) .
+\end{equation}
+We use Lemma~\ref{ball:det} for $F_1=f$, $F_2=\mathsf X_s-\E\mathsf X_s$, $L_1=\Theta_u$ and $L_2=\Theta_w$ with $\varrho=(\log\frac1s)^{2/\gamma}$. Up to errors that are smaller than every power of $s$, relative to $\|F_i\|$, the four covariances are
+\[
+ \langle f,f_u^{b_s}\rangle=0,\qquad\langle f,f_w^{b_s}\rangle=\|f\|^2,\qquad\langle\mathsf X_s,f_u^{b_s}\rangle=(2\pi)^{\mathfrak d}s^{\mathfrak d}\langle\mathsf x,u\rangle,\qquad\langle\mathsf X_s,f_w^{b_s}\rangle=(2\pi)^{\mathfrak d}s^{\mathfrak d}\langle\mathsf x,w\rangle .
+\]
+The first entry is zero, so the determinant is, up to its sign and up to these errors, the product of the second and the third number. Hence
+\[
+ \|f\|^2\,s^{\mathfrak d}\langle\mathsf x,u\rangle\le C\,\big(\log\tfrac1s\big)^{C}s^{c}\,\mathsf d(s,1)^2\,\|f\|\,s^{\mathfrak d}\,\mathsf d(s,1)^{-1}+s^{N}\|f\|
+\]
+for every $N$ and small $s$. As $\mathsf d(s,1)\ge cs^{p/2}$, this gives $\|f\|\,\langle\mathsf x,u\rangle\le C(\log\frac1s)^Cs^c\,\mathsf d(s,1)$, which contradicts \eqref{ball:below} for small $s$. (Here Lemma~\ref{ball:det} is applied to representatives on the lattice for fixed $s$ and large $R$, and then we pass to the limit along the ultrafilter.)
+\end{proof}
+
+\subsection{Three dimensions at the critical temperature}\label{ball:three}
+Let $\mathfrak d=2$, $\beta=\beta_c$ and $h=u_0/S$ with $u_0>0$ (the case $u_0<0$ follows by a change of all signs) and $S^2=\sum_{i,j}e^{-(|i|^2+|j|^2)/R^2}G_{\beta_c}(i-j)$ (with the Euclidean norm in the Gaussian). We verify \eqref{ball:A} and \eqref{ball:step}. In this subsection we set $A_r=(rR)^{-3}\sum_{|z|_\infty\le rR}G_{\beta_c}(z)$ for the critical pair function $G=G_{\beta_c}$ (using integer radii $\lfloor rR\rfloor$ in lattice estimates, the normalization of \cite{Huang,Hot,Ordered}), and $\Pp_0$, $\E_0$ belong to the critical model without a field. By \cite[(7.1) and~(3.9)]{Huang} there are $1<p_-<p_+<\frac32$ with
+\begin{equation}\label{ball:powers}
+ c\Big(\frac tr\Big)^{p_-}\le\frac{A_r}{A_t}\le C\Big(\frac tr\Big)^{p_+}\qquad(\tfrac1R\le r\le t\le1),
+\end{equation}
+and $G(Rx)\le CA_{|x|_\infty}$ for $\frac1R\le|x|_\infty\le1$ (writing $G(i)$ for lattice coordinates $i\in\Z^3$ and $G(Rx)$ for rescaled $x\in\frac1R\Z^3$). By the inequality of Ding, Song and Sun \cite{DSS} all covariances in every field, and with pins on any set, are at most $G$. So \eqref{ball:A} holds with $p=p_+$. We have $S^2\asymp R^6A_1$, and $A_{1/R}\ge c$, since $G(0)=1$. So \eqref{ball:S} holds too. Adding the boundary shell of thickness one lattice step and changing the factor $(rR)^{-3}$ changes $A_r$ by a factor of $1+O(\frac1{rR})$ at most, so $A_{r+1/R}/A_r\to1$ uniformly on compact subsets of $(0,1]$ with $r+\frac1R\le1$. We use the following results of Huang about the critical model without a field, for $\frac1R\le r\le t\le1$.
+\begin{enumerate}
+\item[(a)] \cite[(14.18)]{Huang} If all spins outside of the cube of radius $r$ about $x$ are $+1$, the mean of $\sigma_x$ is at most $CA_r^{1/2}$.
+\item[(b)] \cite[Corollary~14.10]{Huang} For $t\ge C_0r$ the joint law of the spins in $Q_r$ and of those outside of $Q_t$ has a density between $\frac12$ and $2$ with respect to the product of its marginals, in every external field of finite support and with fixed spins on any set. We use this without a field. (There the logarithm of the density is at most $C(A_t/A_r)^{1/2}$. By \eqref{ball:powers} this is less than $\log2$, if $C_0$ is large.)
+\item[(c)] \cite[Theorem~16.1]{Huang} (The number $d(s,R)$ there is our $\mathsf d(s,R)$, in lattice steps.) For $t\ge C_0r$ and every function $F$ of the spins in $Q_r$ there is a number $\mathsf b(F)$ with $|\mathsf b(F)|\le CA_r^{-1/2}\,\E_0|F|$ such that, for all assignments of the spins outside of $Q_t$,
+\begin{equation}\label{ball:huang}
+ \Big|\E_0[F\mid\text{outside of }Q_t]-\E_0F-\mathsf b(F)\,\E_0[\sigma_0\mid\text{outside of }Q_t]\Big|\le C\Big(\frac rt\Big)^{c}\,\mathsf d(r,t)\,\E_0|F| .
+\end{equation}
+\end{enumerate}
+The next lemma says that the field $h$ does not matter at small scales. For $r<t$ let
+\[
+ \mathsf z_r=h\sum_{x\in Q_r}\sigma_x,\qquad\mathsf z=\mathsf z_t,\qquad\widehat F=F\,e^{\mathsf z_r/2}
+\]
+for a function $F$ of the spins in $Q_r$. The operator $F\mapsto\widehat F$ takes care of the fact that $\mathsf z_r$ is small in the mean, but not for all assignments.
+\begin{lemma}\label{ball:tilt}
+For $t\ge C_0r$, $\frac1R\le r$, $t\le1$, every function $F$ of the spins in $Q_r$ and all assignments $\tau$ outside of $Q_t$
+\[
+ \E_0\big[\widehat F^{\,2}\big]\le C\,\|F\|^2,\qquad\big|\E_R[F\mid\tau]-\E_0[\widehat F\mid\tau]\big|\le C\,t^{9/4}\,\|F\| .
+\]
+\end{lemma}
+\begin{proof}
+\emph{The size of $\mathsf z$.} Let $\theta=t^3(A_t/A_1)^{1/2}$. By \eqref{ball:powers} $\theta\le Ct^{3-p_+/2}\le Ct^{9/4}\le C$. We look at $\mathsf z$ under $\Pp_0$, given $\tau$. By monotonicity and symmetry the absolute value of the mean of $\sigma_x$ is at most its mean for plus spins outside of $Q_t$, and by (a) this is at most $CA_\varrho^{1/2}$ with $\varrho=\max(\frac1R,\operatorname{dist}(x,\partial Q_t))$. Since $\frac{p_+}2<1$, the sum over $x\in Q_t$ is at most $C(tR)^3A_t^{1/2}$. The covariances are at most $G$, also with an additional field, so the variance of the sum of the spins is at most $C(tR)^6A_t$. We have $h\le CR^{-3}A_1^{-1/2}$. So the mean of $\mathsf z$ is at most $C\theta$, and the second derivative of $\log\E_0[e^{k\mathsf z}\mid\tau]$ in $k$ is at most $C\theta^2$. The same is true for $\mathsf z-\frac12\mathsf z_r$. Hence
+\begin{equation}\label{ball:z}
+ \E_0\big[(e^{\mathsf z-\mathsf z_r/2}-1)^2\bigm|\tau\big]\le C\theta^2,\qquad\big|\E_0[e^{\mathsf z}\mid\tau]-1\big|\le C\theta,\qquad c\le\E_0[e^{\mathsf z}\mid\tau]\le C .
+\end{equation}
+\emph{The norm.} Let $\mathsf z'=\mathsf z-\mathsf z_r$, and let also an assignment $\xi$ on $Q_r$ be given. For $x\in Q_t\setminus Q_r$ the mean of $\sigma_x$ is at most the one for plus spins on $Q_r$ and outside of $Q_t$, in absolute value. By the inequality of Griffiths, Hurst and Sherman this is at most the sum of the means for each of the two sets alone, and by (a), for a cube about $x$ that does not meet the set, they are at most $CA_\varrho^{1/2}$ with the distance $\varrho$ of $x$ from the set, or $\frac1R$. So $|\E_0[\mathsf z'\mid\xi,\tau]|\le C\theta$ as before, and $\E_0[e^{\mathsf z'}\mid\xi,\tau]\ge e^{-C\theta}\ge c$ by Jensen's inequality. Therefore
+\[
+ \E_R[F^2\mid\tau]=\frac{\E_0[F^2e^{\mathsf z_r}e^{\mathsf z'}\mid\tau]}{\E_0[e^{\mathsf z}\mid\tau]}\ge c\,\E_0[\widehat F^{\,2}\mid\tau]\ge\tfrac c2\,\E_0[\widehat F^{\,2}] ,
+\]
+where we used (b). Take the mean over $\tau$.
+
+\emph{The conditional mean.} We have $\E_R[F\mid\tau]=\E_0[\widehat F\,e^{\mathsf z-\mathsf z_r/2}\mid\tau]/\E_0[e^{\mathsf z}\mid\tau]$. By the inequality of Cauchy and Schwarz, \eqref{ball:z} and (b) this differs from $\E_0[\widehat F\mid\tau]$ by at most $C\theta\,\E_0[\widehat F^{\,2}\mid\tau]^{1/2}\le C\theta\,\|F\|$.
+\end{proof}
+\begin{lemma}\label{ball:three-step}
+In three dimensions at the critical temperature with a field \eqref{ball:step} holds.
+\end{lemma}
+\begin{proof}
+Let $t=Mr$ with $M\ge C_0$, and let $g_t(\tau)=\E_0[\sigma_0\mid\tau]$. By (a) $|g_t|\le CA_t^{1/2}$. By Lemma~\ref{ball:tilt} and by \eqref{ball:huang} for $\widehat F$
+\[
+ \mathsf T_{r,t}F=\mathsf b(\widehat F)\,(g_t-\E_Rg_t)+\mathcal E F,\qquad|\mathcal EF|\le C\big(M^{-c}\,\mathsf d(r,t)+t^{9/4}\big)\,\|F\| .
+\]
+The first term has rank at most one, and its norm is at most $CA_r^{-1/2}A_t^{1/2}=C\,\mathsf d(r,t)$. The square of an operator of rank at most one in the sense of ${}^{\wedge2}$ is zero. So
+\[
+ \|\mathsf T_{r,t}^{\wedge2}\|\le C\,\mathsf d(r,t)\,\|\mathcal E\|+C\,\|\mathcal E\|^2,\qquad\|\mathcal E\|\le C\Big(M^{-c}+\frac{(Mr)^{9/4}}{\mathsf d(r,Mr)}\Big)\,\mathsf d(r,t) .
+\]
+We have $\mathsf d(r,Mr)\ge cM^{-p_+/2}$. First choose $M$ large and then $r_0$ small.
+\end{proof}
+
+\subsection{Three dimensions above the critical temperature}\label{abv:sec}
+Let $\mathfrak d=2$ and $\beta\uparrow\beta_c$. Now $R$ is the second-moment correlation length without a field, rounded to an integer, and $h=u_0/S$ with $u_0\ge0$ and $S^2=R^3\chi$, where $\chi$ is the susceptibility without a field. The numbers $A_r$ are the ones of the last subsection, so they belong to the critical model, and lengths are in units of $R$ lattice steps. We have $\chi\asymp R^3A_1$ \cite[Section~2]{GoelStable}, so again $S^2\asymp R^6A_1$. By Griffiths' inequality the pair function of the model without a field is at most $G$, and by the inequality of Ding, Song and Sun this is so for all covariances in every field. So \eqref{ball:A} and \eqref{ball:S} hold as before.
+
+The idea is that the temperature does not matter at small scales. But this is not true for functions of all spins in $Q_r$, since such a function may collect the energy of very many bonds. So we proceed in two steps. The couplings in and near $Q_r$, and the ones outside of $Q_{t/2}$, are absorbed by the functions $F$ and $L$, which are arbitrary. Only the couplings in the shell between them are really changed, and there each bond is far from both functions.
+
+\emph{Laws and bonds.} Let $\vartheta=\beta_c-\beta$. For couplings $J=(J_e)$ with $\beta\le J_e\le\beta_c$ let $\Pp_J$ be the law of the spins without a field in the whole space, and $B_e=\sigma_x\sigma_y$ for a bond $e=xy$. By Griffiths' inequality (a) of the last subsection holds for all these laws with the same constant, and so does (b), since \cite[Corollary~14.10]{Huang} holds for weakened couplings. Let $\mathsf D_J(e,\varrho)$ be the norm in $L^2(\Pp_J)$ of the conditional mean of $B_e-\E_JB_e$, given the spins outside of the Euclidean ball of radius $\varrho$ about an endpoint of $e$, let $\mathsf e_\varrho$ be the largest one of these numbers for $\beta_c$, and $W(\varrho)=\varrho^3\mathsf e_\varrho$ (with $\varrho$ in lattice steps here). By \cite[Lemma~3.2, Proposition~3.3 and (4.2)]{Hot} there is $c_1>0$ with
+\begin{equation}\label{abv:hot}
+ \mathsf D_J(e,\varrho)\le C\,\mathsf e_\varrho,\qquad\vartheta\,W(\varrho)\le C\Big(\frac\varrho R\Big)^{0.28}\qquad(1\le\varrho\le c_1R),
+\end{equation}
+for all these $J$ and all bonds, and $\mathsf e_{c\varrho}\le C_c\,\mathsf e_\varrho$ for each fixed $c\in(0,1)$. Indeed let $N$ be the first scale at which the pair function differs visibly from the critical one. It is comparable with $R$ \cite[Section~2]{GoelStable}, and $\vartheta W(N)$ is bounded by the cited proposition. So the second bound in \eqref{abv:hot} follows from (4.2) there. The first bound is the cited lemma. It needs that $\varrho$ is at most a small multiple of $N$ and that $\vartheta W(\varrho)$ is small, and both are true if $c_1$ is small.
+
+\begin{lemma}\label{abv:step}
+There are $c,C>0$, and for every large $M$ a number $C_M$, with the following property. Let $R\ge R_0$, $rR\ge C_0'$ and $t=Mr\le c_1$, where $R_0$ and $C_0'$ do not depend on $r$. For every integrable function $F$ of the spins in $Q_r$ there are a number $\hat{\mathsf b}(F)$, linear in $F$, and there is a function $\hat g$ of the spins on the outer boundary of $Q_t$, which does not depend on $F$, with
+\[
+ |\hat{\mathsf b}(F)|\le CA_r^{-1/2}\,\E_\beta|F|,\qquad|\hat g|\le CA_t^{1/2},
+\]
+such that for all assignments of the spins outside of $Q_t$
+\[
+ \Big|\E_\beta[F\mid\text{outside of }Q_t]-\E_\beta F-\hat{\mathsf b}(F)\,\hat g\Big|\le\Big(CM^{-c}\,\mathsf d(r,t)+C_M\,r^{0.28}\Big)\,\E_\beta|F| .
+\]
+Here $\E_\beta$ belongs to the model with the coupling $\beta$ without a field.
+\end{lemma}
+\begin{proof}
+Let $\mathcal E_{\rm sh}$ be the set of the bonds that lie in $Q_{t/2}$ and do not meet $Q_{2r}$, and let $J^{\rm m}$ be the couplings that are $\beta_c$ on $\mathcal E_{\rm sh}$ and $\beta$ on all other bonds. Let $F$ be a function of the spins in $Q_r$, and $L$ a function of finitely many spins outside of $Q_t$.
+
+\emph{1. The mixed law.} We claim that there are linear functionals $\hat{\mathsf b}$ and $\hat{\mathsf c}$ with
+\begin{equation}\label{abv:mixed}
+ \big|\Cov_{J^{\rm m}}(F,L)-\hat{\mathsf b}(F)\,\hat{\mathsf c}(L)\big|\le CM^{-c}\,\mathsf d(r,t)\ \E_{J^{\rm m}}|F|\ \E_{J^{\rm m}}|L|
+\end{equation}
+and $|\hat{\mathsf b}(F)|\le CA_r^{-1/2}\E_{J^{\rm m}}|F|$, $|\hat{\mathsf c}(L)|\le CA_t^{1/2}\E_{J^{\rm m}}|L|$. For the proof, fix a large cube of radius $L_0$ containing $Q_t$ and the support of $L$, and write $J^{\rm m,L_0}$ for the finite modification obtained by lowering the couplings of the bonds that are not in $\mathcal E_{\rm sh}$ inside this cube only (keeping $\beta_c$ outside the cube). The bounds below will not depend on $L_0$, and we can pass to the limit $L_0\to\infty$: the infinite-volume law $\Pp_{J^{\rm m}}$ is unique, the functional $\hat{\mathsf b}$ below does not depend on $L_0$, and the functionals $\hat{\mathsf c}$ are uniformly bounded, so they converge along a subsequence for all $L$ that depend on finitely many spins. Until passing to the limit we suppress the index $L_0$. The density of $\Pp_{J^{\rm m,L_0}}$ with respect to $\Pp_0=\Pp_{\beta_c}$ is $\mathsf Z^{-1}\mathsf e\,\mathsf e'$, where $\mathsf e$ is a multiple of $\exp(-\vartheta\sum B_e)$, with the sum over the bonds that meet $Q_{2r}$, and $\mathsf e'$ is the same for the other bonds outside of $\mathcal E_{\rm sh}$ inside the cube of radius $L_0$. We normalize them by $\E_0\mathsf e=\E_0\mathsf e'=1$. So $\mathsf e$ is a function of the spins in $Q_{3r}$, and $\mathsf e'$ is one of the spins outside of $Q_{t/3}$. Both are positive and \emph{even}. Let
+\[
+ |F|_1=\E_0\big[|F|\,\mathsf e\big],\qquad|L|_1=\E_0\big[|L|\,\mathsf e'\big],\qquad\delta=CM^{-c}\,\mathsf d(r,t) .
+\]
+We use \eqref{ball:huang} for the radii $3r$ and $t/3$, integrated against functions of the spins outside of $Q_{t/3}$. By \eqref{ball:powers} the error there is at most $\delta$. Thus
+\begin{equation}\label{abv:two}
+ \E_0\big[F\mathsf e\,L\mathsf e'\big]=\E_0[F\mathsf e]\,\E_0[L\mathsf e']+\mathsf b(F\mathsf e)\,\E_0[\sigma_0L\mathsf e']+O(\delta)\,|F|_1|L|_1 .
+\end{equation}
+For $F=1$ or $L=1$ the second term on the right side vanishes by the symmetry of the spins: the function $\mathsf e$ is even, so $\mathsf b(\mathsf e)=0$ \cite[Theorem~16.1]{Huang}, and $\E_0[\sigma_0\mathsf e']=0$. So $\mathsf Z=\E_0[\mathsf e\mathsf e']=1+O(\delta)$,
+\[
+ \E_{J^{\rm m}}F=\E_0[F\mathsf e]+O(\delta)|F|_1,\qquad\E_{J^{\rm m}}L=\E_0[L\mathsf e']+O(\delta)|L|_1 .
+\]
+Hence \eqref{abv:two}, divided by $\mathsf Z$, gives
+\[
+ \Cov_{J^{\rm m}}(F,L)=\hat{\mathsf b}(F)\,\hat{\mathsf c}(L)+O(\delta)\,|F|_1|L|_1,\qquad\hat{\mathsf b}(F)=\mathsf b(F\mathsf e),\quad\hat{\mathsf c}(L)=\E_0[\sigma_0L\mathsf e'] .
+\]
+By (c) $|\hat{\mathsf b}(F)|\le CA_r^{-1/2}|F|_1$, and by (a) $|\hat{\mathsf c}(L)|\le CA_t^{1/2}|L|_1$, since we may replace $\sigma_0$ by its conditional mean given the spins outside of $Q_{t/3}$. Finally $\E_{J^{\rm m}}|F|=\mathsf Z^{-1}\E_0[|F|\mathsf e\,\mathsf e']\ge c\,|F|_1$ by (b) for large $M$, and the same holds for $L$.
+
+\emph{2. One bond in the shell.} Let $J$ be couplings that are equal to one number in $[\beta,\beta_c]$ on $\mathcal E_{\rm sh}$ and to $\beta$ elsewhere, and let $e\in\mathcal E_{\rm sh}$. The bond $e$ has a distance of at least $r$ from $Q_r$ and from the spins outside of $Q_t$. Let $\varrho=c_2rR$ with a small constant $c_2$. Predict $\bar B_e=B_e-\E_JB_e$ from the spins outside of the Euclidean ball of radius $\varrho$ about an endpoint of $e$, and then from the ones outside of the cube $Q'$ of radius $\frac r2$ about $e$. The first prediction has a norm of at most $\mathsf D_J(e,\varrho)$ and the mean value zero. By (b) the density of its law, given the spins outside of $Q'$, is at most two, if $c_2$ is small. So by \eqref{abv:hot}
+\begin{equation}\label{abv:bond}
+ \big|\E_J[\bar B_e\mid\text{outside of }Q']\big|\le2\,\mathsf D_J(e,\varrho)\le C\,\mathsf e_{rR} .
+\end{equation}
+The functions $F$ and $L$ depend on spins outside of $Q'$. With \eqref{abv:bond} and (b) this gives
+\[
+ \Big|\frac{\partial}{\partial J_e}\E_J|F|\Big|=\big|\E_J[|F|\,\bar B_e]\big|\le C\,\mathsf e_{rR}\,\E_J|F|,
+\]
+the same for $|L|$, and
+\[
+ \Big|\frac\partial{\partial J_e}\Cov_J(F,L)\Big|=\big|\E_J\big[(F-\E_JF)(L-\E_JL)\bar B_e\big]\big|\le C\,\mathsf e_{rR}\ \E_J|F|\ \E_J|L| .
+\]
+
+\emph{3. The end.} We lower the couplings in $\mathcal E_{\rm sh}$ from $\beta_c$ to $\beta$. There are at most $C(MrR)^3$ bonds in $\mathcal E_{\rm sh}$, so the logarithms of $\E_J|F|$ and $\E_J|L|$ change by at most $C\vartheta\,(MrR)^3\mathsf e_{rR}=CM^3\,\vartheta W(rR)\le CM^3r^{0.28}$. If this number is larger than one, the claim of the lemma is trivial for a large $C_M$, by (b), with $\hat{\mathsf b}=0$. Otherwise these means are comparable for all $J$ on the way, and the covariance changes by at most $CM^3r^{0.28}\,\E_\beta|F|\,\E_\beta|L|$. So for all $F$ and $L$
+\[
+ \big|\Cov_\beta(F,L)-\hat{\mathsf b}(F)\,\hat{\mathsf c}(L)\big|\le\big(CM^{-c}\,\mathsf d(r,t)+CM^3r^{0.28}\big)\,\E_\beta|F|\,\E_\beta|L| .
+\]
+Let $\Lambda$ be the outer boundary of $Q_t$. We use this for functions $L$ of the spins on $\Lambda$. There is a function $\hat g$ of these spins with $\hat{\mathsf c}(L)=\E_\beta[\hat gL]$ for all these $L$, and $|\hat g|\le CA_t^{1/2}$. Each assignment on $\Lambda$ has a positive probability. So if we take for $L$ the indicator of one assignment, divided by its probability, we get the claim with the conditional mean of $F$ given the spins on $\Lambda$. By the Markov property this is the conditional mean given all spins outside of $Q_t$.
+\end{proof}
+\begin{lemma}\label{abv:three}
+In three dimensions, for $\beta\uparrow\beta_c$ and every $u_0\ge0$, \eqref{ball:step} holds. (The case $u_0<0$ follows by a change of all signs.)
+\end{lemma}
+\begin{proof}
+Lemma~\ref{ball:tilt} holds with $\E_\beta$ in place of $\E_0$. Its proof uses (a), (b), the inequalities for ferromagnetic Ising models, the bound $G$ for all covariances, $h\le CR^{-3}A_1^{-1/2}$ and \eqref{ball:powers}. So for $t=Mr$ and functions $F$ of the spins in $Q_r$ we get as in the proof of Lemma~\ref{ball:three-step}, with Lemma~\ref{abv:step} for $\widehat F$ in place of \eqref{ball:huang},
+\[
+ \mathsf T_{r,t}F=\hat{\mathsf b}(\widehat F)\,(\hat g-\E_R\hat g)+\mathcal EF,\qquad\|\mathcal E\|\le C\Big(M^{-c}+\frac{C_M\,r^{0.28}+(Mr)^{9/4}}{\mathsf d(r,Mr)}\Big)\,\mathsf d(r,t) .
+\]
+The first term has rank at most one and a norm of at most $C\,\mathsf d(r,t)$, and $\mathsf d(r,Mr)\ge cM^{-p_+/2}$. So $\|\mathsf T_{r,t}^{\wedge2}\|\le C\,\mathsf d(r,t)\|\mathcal E\|+C\|\mathcal E\|^2\le\frac12\,\mathsf d(r,t)^2$, if first $M$ is chosen large and then $r_0$ small, depending on $M$.
+\end{proof}
+For $u_0=0$ this gives a second proof that there is only one lightest particle in the theory without a field. The proof in \cite{GoelUniquePhi4} counts common points of random currents.
+
+\subsection{Three dimensions below the critical temperature}\label{bel:sec}
+Let $\mathfrak d=2$, $\beta\downarrow\beta_c$ and $h=u_0/S$ with $u_0\ne0$. By symmetry we may take $u_0>0$. The unit of length $R=R(\beta)$ is defined in \cite[(4.2)]{Goel3DField} and $S$ in \cite[Section~2.1]{Goel3DField}; the limit is constructed in Section~4 of \cite{Goel3DField} and completeness is proved in Section~9. Here the theory without a field has two vacua, and this has a consequence for spins that are held fixed. Special assignments on a large part of a row are expected to compensate the field near that row. The available estimates give independence for good assignments and control the probability of the others, and we use only those estimates. The list in Section~\ref{cone:setting} does not ask for uniform independence for all values of fixed spins.
+\begin{proposition}\label{bel:cone}
+The limits $\beta\downarrow\beta_c$ with $u_0\ne0$ have the properties \ref{cone:C1} to \ref{cone:C6}, with $\gamma=\frac12$. So Theorem~\ref{cone:main} and Proposition~\ref{tra:main} hold for them.
+\end{proposition}
+\begin{proof}
+\ref{cone:C1} is \cite[Theorems~1.1 and~1.2]{Goel3DField}, and the bound for the second moments is in \cite[Section~7(a)]{Goel3DField}. \ref{cone:C5} is proved there too.
+
+\ref{cone:C2} Let $s_0=1$, and let $Q$ be contained in $q$ cubes of radius one. For every assignment $\omega$ on $Q$, and simultaneously for almost every assignment $\eta$ of the row at the time one, Bayes' formula gives $\alpha_\omega(\eta)=\Pp_R(\omega\mid\eta)/\Pp_R(\omega)$, which by \cite[Lemma~5.1]{Goel3DField} is at most $e^{qC_0}$; since there are finitely many assignments $\omega$ at each $R$, we choose versions satisfying $0\le\alpha_\omega\le e^{qC_0}$ everywhere. This is \eqref{cone:dens}. Let $n$ be the part of $\eta$ on $Q^l$. Then $E_{Q^l}\alpha_\omega=\Pp_R(\omega\mid n)/\Pp_R(\omega)$. We use \cite[Proposition~3.6]{Goel3DField} for the region $Q$ at the time zero, with the fixed spins $n$, for the distance $d=\frac l2$ and $\kappa=\frac1{64}$, and $l\ge l(Q)$. The spins of the row outside of $Q^l$ have a larger distance than $d$ from $Q$, and all fixed spins belong to one row. So if $n$ is good in the sense of that proposition, then
+\[
+ \big|\alpha_\omega-E_{Q^l}\alpha_\omega\big|\le C\,q^2e^{-cl}\,E_{Q^l}\alpha_\omega\le C_Q\,e^{-cl}\qquad\text{for all }\omega .
+\]
+The probability that $n$ is not good is at most $e^{-cl}$ by \cite[Proposition~3.7(i)]{Goel3DField}, and $0\le\alpha_\omega\le e^{qC_0}$. This proves \eqref{cone:loc}.
+
+\ref{cone:C3} Both bounds in \eqref{cone:ql2} hold here, for unions $A$ of tiles, for every set $X$ in the row and with the cutoffs, by \cite[Lemma~6.1]{Goel3DField}. In Section~\ref{cone:setting} we derived \eqref{cone:ql} from \eqref{cone:ql2} without any other property of the model.
+
+\ref{cone:C4} is \cite[Lemma~6.3(i)]{Goel3DField}. For a bounded set of rotated observables the constants are the same. \ref{cone:C6} is contained in \cite[Section~7(a)--(c) and Section~9]{Goel3DField} (which establish Lemma~II.4.1, Proposition~II.4.2 and the continuity of momentum fibers of Section~II.6.1 of \cite{GoelHighTemp} for this limit).
+\end{proof}
+It remains to prove \eqref{ball:A} and \eqref{ball:step}. As before $A_r$ is the mean of the \emph{critical} pair function over the cube of radius $rR$. Let $G_\beta$ be the pair function of the model without a field that is the limit of the ones with a free boundary. By \cite[(2.2)]{Goel3DField} $G_\beta(x)\le C\,A_{|x|}$ for $\frac1R\le|x|\le1$, where $x$ is in units of $R$ lattice steps. By the inequality of Ding, Song and Sun all covariances with the coupling $\beta$, in every field and with fixed spins on any set, are at most $G_\beta$. So \eqref{ball:A} holds with $p=p_+$, and with $S^2\asymp R^6A_1$ also \eqref{ball:S} and \eqref{cone:rows}.
+
+For \eqref{ball:step} we use the argument of Section~\ref{abv:sec} with couplings that are larger than the critical one. Let $\vartheta=\beta-\beta_c$. We consider couplings $J$ with $\beta_c\le J_e\le\beta$ for all bonds and $J_e=\beta_c$ for the bonds that do not lie in $Q_1$. So finitely many critical couplings are changed, and there is exactly one law $\Pp_J$ without a field in the whole space, since the critical model has only one state. We need three facts about these laws. Let $c_1$ be small and $\frac1R\le r\le t\le c_1$.
+\begin{enumerate}
+\item[(a')] If all spins outside of the cube of radius $r$ about $x\in Q_{1/2}$ are $+1$, the mean of $\sigma_x$ is at most $CA_r^{1/2}$. For the coupling $\beta$ in the cube this is \cite[Theorem~2.5(i)]{Ordered}, and by Griffiths' inequality \cite{Griffiths} it holds for smaller couplings.
+\item[(b')] For $t\ge C_0r$ the joint law of the spins in $Q_r(x)$ and of those outside of $Q_t(x)$ has a density between $\frac12$ and $2$ with respect to the product of its marginals, also with fixed spins on any set. This is \cite[Theorem~2.5(iv)]{Ordered}, which is stated for all couplings between zero and $\beta$.
+\item[(c')] The numbers $\mathsf D_J(e,\varrho)$, $\mathsf e_\varrho$ and $W$ of Section~\ref{abv:sec} satisfy $\mathsf D_J(e,\varrho)\le C\mathsf e_\varrho$ and $\vartheta W(\varrho)\le C(\varrho/R)^{0.28}$ for $1\le\varrho\le c_1R$ (in lattice steps) and all bonds $e$. Indeed $R(\beta)$ is defined by $\vartheta W(R)\le1$, so this is \cite[Proposition~4.1(ii) and (4.1)]{Goel3DField}.
+\end{enumerate}
+\begin{lemma}\label{bel:step}
+Lemma~\ref{abv:step} holds for $\beta>\beta_c$ too, where $\E_\beta$ belongs to the law $\Pp_J$ with $J_e=\beta$ for all bonds in $Q_1$.
+\end{lemma}
+\begin{proof}
+Repeat the proof of Lemma~\ref{abv:step} with (a'), (b') and (c') in place of (a), (b) and \eqref{abv:hot}. In step 1 let $J^{\rm m}_e=\beta$ for the bonds in $Q_1$ that are not in $\mathcal E_{\rm sh}$, and $J^{\rm m}_e=\beta_c$ for all other bonds. The density of $\Pp_{J^{\rm m}}$ with respect to the critical law $\Pp_0$ is a multiple of $\mathsf e\,\mathsf e'$, where $\mathsf e$ and $\mathsf e'$ are now the exponentials of $+\vartheta\sum B_e$, with the same two sets of bonds, restricted to $Q_1$. These are positive and even functions of finitely many spins, and nothing else was used about them. The estimate \eqref{ball:huang} is used for the critical law only. In steps 2 and 3 the couplings in $\mathcal E_{\rm sh}$ are raised from $\beta_c$ to $\beta$, and on the way they satisfy the conditions above. By (c') the logarithms change by at most $C\vartheta(MrR)^3\mathsf e_{rR}\le CM^3r^{0.28}$ again.
+\end{proof}
+\begin{lemma}\label{bel:three}
+In three dimensions, for $\beta\downarrow\beta_c$ and $u_0\ne0$, \eqref{ball:step} holds.
+\end{lemma}
+\begin{proof}
+Let $t\le c_1$. Given the spins outside of $Q_t$, the law of the spins in $Q_t$ depends only on the couplings of the bonds that meet $Q_t$ and on the field there. So $\Pp_R(\,\cdot\mid\tau)$ is the law $\Pp_J(\,\cdot\mid\tau)$ of Lemma~\ref{bel:step} with the density $e^{\mathsf z}$, up to normalization. The proof of Lemma~\ref{ball:tilt} uses (a), (b), the bound of all covariances by $G_\beta\le CA$ in $Q_1$, the inequality of Griffiths, Hurst and Sherman \cite{GHS}, $h\le CR^{-3}A_1^{-1/2}$ and \eqref{ball:powers}. For the first of its two claims it compares $\E_R[F^2\mid\tau]$ with $\E_\beta[\widehat F^{\,2}\mid\tau]$ for each $\tau$, and by (b') the latter is at least $\frac12\E_\beta[\widehat F^{\,2}]$. So the lemma holds with $\E_\beta$ in place of $\E_0$, and the proof of Lemma~\ref{abv:three} applies.
+\end{proof}
+
+\subsection{The pure phase in three dimensions}\label{pur:sec}
+Let $\mathfrak d=2$, $\beta\downarrow\beta_c$ and $h=0$, and let $\Pp_R$ be the plus state, that is, the limit of the laws in cubes with plus spins outside. The unit of length $R=R(\beta)$ and $S$ are the same as in Section~\ref{bel:sec}. The limit was constructed in \cite{Goel3DOrdered}, and completeness is proved there. (We quote the numbers of version~2.) For the minus state change the signs of all spins.
+
+Here even the operator bounds in \eqref{cone:ql2} are not available for all functions. A function of the spins may be supported by assignments for which a large part of the row lies in the wrong phase, and such a part is felt far away. But a vector $e^{-H}F$ does not see what is rare in the vacuum. This is \cite[Theorem~12.1 and Corollary~12.2]{Goel3DOrdered}. The list in Section~\ref{cone:setting} asks for the locality of such vectors only, and we chose it for this reason.
+\begin{proposition}\label{pur:cone}
+The limit of the plus states for $\beta\downarrow\beta_c$ without a field has the properties \ref{cone:C1} to \ref{cone:C6}, with $\gamma=\frac1{45}$. So Theorem~\ref{cone:main} and Proposition~\ref{tra:main} hold for it.
+\end{proposition}
+\begin{proof}
+\ref{cone:C1} The limit, its symmetries, the vacuum and the gap are \cite[Theorem~1.1]{Goel3DOrdered}, and the particles are \cite[Theorem~1.3]{Goel3DOrdered}. The bound for the second moment is contained in \cite[(8.2)]{Goel3DOrdered}.
+
+\ref{cone:C2} Let $s_0=1$, and let $Q$ be contained in $q$ cubes of radius one. For every assignment $\omega$ on $Q$, and simultaneously for almost every assignment $\eta$ of the row at the time one, Bayes' formula gives $\alpha_\omega(\eta)=\Pp_R(\omega\mid\eta)/\Pp_R(\omega)$, which by \cite[Lemma~15.1]{Goel3DOrdered} is at most $e^{qC_0}$; since there are finitely many assignments $\omega$ at each $R$, we choose versions satisfying $0\le\alpha_\omega\le e^{qC_0}$ everywhere. This is \eqref{cone:dens}. For \eqref{cone:loc} we use \cite[Proposition~13.2]{Goel3DOrdered} for $U=Q$ at the time zero. The set $X$ of the pins is the row at the time one, and $N$ is its part in $Q^l$. The distance $d$ there is $l$ up to a constant, and we choose the two integers there of the order $l^{1/5}$. So outside of an event for the row at the time one with a probability of at most $\exp(-c\,l^{2/5})$
+\[
+ \Big|\frac{\Pp_R(\omega\mid\sigma_X)}{\Pp_R(\omega\mid\sigma_N)}-1\Big|\le\exp(C\,q-c\,l^{1/5}),
+\]
+if $l\ge l(Q)$. The event does not depend on $\omega$. Since $E_{Q^l}\alpha_\omega=\Pp_R(\omega\mid\sigma_N)/\Pp_R(\omega)$, and both functions are at most $e^{qC_0}$, the claim follows.
+
+\ref{cone:C3} We may assume that $A$ is a union of tiles. Let $f\in L^2(\pi_R)$, $\|f\|\le1$ and $V=G_RE_Af$. If $\log(r+s)>c_1s^{2/45}$ with a small constant $c_1$, then the claim is trivial for a large $C$. Otherwise let $B=A^{s/3}$. By \cite[Corollary~13.8]{Goel3DOrdered} $\|(1-E_B)V\|\le C\exp(-c\,s^{1/45})$. So it is enough to consider $w=E_BV$ in place of $V$. We have $V=e^{-H_R}v$ with $\|v\|\le C$, namely $v=e^{H_R}g(H_R)E_Af$ for a cutoff $g$, and $v=e^{-(t-1)H_R}E_Af$ for $G_R=e^{-tH_R}$. (On the kernel of the transfer operator $V$ is zero.)
+
+Let $N=X\cap A^s$. This set contains all sites of $X$ whose distance from $B$ is at most $d$, where $d$ is of the order $s$. By \cite[Proposition~13.2]{Goel3DOrdered}, for $U=B\setminus X$ (the spins in $B\cap X$ are fixed in both cases), the laws of the spins in $B$ given $\sigma_X$ and given $\sigma_N$ have a distance of at most $\exp(-c\,s^{1/5})$ in total variation, outside of an event $\mathcal B$ for $\sigma_X$ with $\Pp_R(\mathcal B)\le2\exp(-c\,s^{2/5})$. By the Cauchy--Schwarz inequality for the difference of the two laws \cite[(13.2)]{Goel3DOrdered}
+\[
+ \|(E_X-E_N)w\|^2\le2\,\E_R\Big[\big(e^{-cs^{1/5}}+\one_{\mathcal B}\big)\big(E_X|w|^2+E_N|w|^2\big)\Big] .
+\]
+The first term in the first bracket gives at most $Ce^{-cs^{1/5}}$. For the second one let $\mathsf F_1=\one_{\mathcal B}$ and $\mathsf F_2=E_N\one_{\mathcal B}$. The mean values in question are $\E_R[\mathsf F_i|w|^2]$, because $\one_{\mathcal B}$ is a function of $\sigma_X$. We have $|w|^2\le E_B|V|^2$, and $w$ is a function of the spins in $B$. So with $\mathsf F_i'=E_B\mathsf F_i$
+\[
+ \E_R\big[\mathsf F_i\,|w|^2\big]=\E_R\big[\mathsf F_i'\,|w|^2\big]\le\E_R\big[\mathsf F_i'\,E_B|V|^2\big]=\E_R\big[\mathsf F_i'\,|e^{-H_R}v|^2\big] .
+\]
+The function $\mathsf F_i'$ depends on the spins in $B$ only, $0\le\mathsf F_i'\le1$, and its mean value is $\Pp_R(\mathcal B)$. It does not matter where the set $X$ lies. By \cite[Corollary~12.2(i)]{Goel3DOrdered}, for the time one and with $c\,s^{2/5}$ in place of $s$ there, the right side is at most $C\exp(-c\,s^{2/45})$. The condition of the corollary is satisfied, since $\log(r+s)\le c_1s^{2/45}$.
+
+\ref{cone:C4} is \cite[Proposition~13.7]{Goel3DOrdered}, with $\gamma\le\frac2{45}$. For small $s$ it is trivial, and the constants are the same for a bounded set of rotated observables. \ref{cone:C5} and \ref{cone:C6} are contained in \cite[Section~16.2(a)--(c) and Section~17.4]{Goel3DOrdered} (which establish Lemma~II.4.1, Proposition~II.4.2 and the continuity of momentum fibers for the pure phase).
+\end{proof}
+It remains to look at small squares.
+\begin{lemma}\label{pur:three}
+In the plus state for $\beta\downarrow\beta_c$ without a field \eqref{ball:A}, \eqref{ball:S}, \eqref{cone:rows} and \eqref{ball:step} hold.
+\end{lemma}
+\begin{proof}
+The plus state is a limit of finite systems with fields $\ge0$ at the boundary. So by the inequality of Ding, Song and Sun its covariances are at most $G_\beta$, as in Section~\ref{bel:sec}, and \eqref{ball:A}, \eqref{ball:S} and \eqref{cone:rows} follow in the same way. Let $t\le c_1$, and let $\Pp_J$ be the law in Lemma~\ref{bel:step}. Given the spins $\tau$ outside of $Q_t$, the laws $\Pp_R$ and $\Pp_J$ in $Q_t$ are the same. So for $t=Mr$ and functions $F$ of the spins in $Q_r$ this lemma gives
+\[
+ \mathsf T_{r,t}F=\hat{\mathsf b}(F)\,(\hat g-\E_R\hat g)+\mathcal EF,\qquad|\mathcal EF|\le C\big(M^{-c}\,\mathsf d(r,t)+C_M\,r^{0.28}\big)\,\E_J|F| .
+\]
+By (b') $\E_R[F^2\mid\tau]=\E_J[F^2\mid\tau]\ge\frac12\E_J[F^2]$ for each $\tau$. So $\E_J|F|\le\sqrt2\,\|F\|$. The rest is the end of the proof of Lemma~\ref{abv:three}. There is no field, and Lemma~\ref{ball:tilt} is not needed.
+\end{proof}
+In the plane the argument has no counterpart. Below the critical temperature without a field the excitations of a pure phase in the plane are pairs of walls, and there is no particle whose mass is the gap. So \ref{cone:C1} is not true there.
+
+\subsection{The plane}\label{plane:sec}
+Let $\mathfrak d=1$, let $c_{\rm th}$ be any real number, $\beta=\beta_c+\frac{c_{\rm th}}R$, $S=R^{15/8}$ and $h=u_0/S$ with $u_0\ge0$, where $u_0>0$ if $c_{\rm th}\ge0$. (The case $u_0<0$ follows by a change of all signs.) We verify \eqref{ball:A}, \eqref{ball:S} and \eqref{ball:step}. In this subsection $\Pp_0$, $\E_0$ belong to the model without a field at the coupling $\beta$, on the whole lattice. It is the limit of the models in finite boxes with a free boundary, and it is invariant under the change of all spins. Let $G=G_\beta$ be its pair function, $A_r=(rR)^{-1/4}$, and so $\mathsf d(r,t)=(r/t)^{1/8}$. Lengths are in units of $R$ lattice steps, and positive constants $c,C$ may depend on $c_{\rm th}$ and $u_0$. Squares $Q_r$ and the collar regions below are defined in the maximum norm $|\cdot|_\infty$; the distances $|x|$ in (c) and $|a_l-a_m|$, $|a-b|$, $s_\varrho$ in the exact planar correlation formulas \cite{CHI,CIM} below are Euclidean. We have for large $R$ and radii between $\frac1R$ and $1$:
+\begin{enumerate}
+\item[(a)] If all spins outside of the square of radius $r$ about $x$ are $+1$, the mean of $\sigma_x$ is at most $CA_r^{1/2}$ \cite[Proposition~7.4(ii)]{GoelPlanar}.
+\item[(b)] For $C_0r\le t\le1$ the joint law of the spins in $Q_r$ and of those outside of $Q_t$ has a density with respect to the product of its marginals that differs from one by at most $C\,\mathsf d(r,t)\le\frac12$. This is so for every external field and with pins at further sites. If only $(1+\delta)r\le t\le1$, the density lies between two positive constants that depend on $\delta$. This is \cite[Proposition~4.4(i)]{GoelPlanar} for $c_{\rm th}\le0$, and for $c_{\rm th}>0$ the same proof is carried out in the proof of \cite[Proposition~7.4]{GoelPlanar}. (The statement of that proposition contains only the second bound.)
+\item[(c)] $cA_{|x|}\le G(x)\le CA_{|x|}$ for $\frac1R\le|x|\le1$ \cite[(4.1) and~(7.2)]{GoelPlanar}, and in every external field the covariance of two spins is at most the one without a field \cite{DSS}.
+\end{enumerate}
+For $c_{\rm th}=0$ there is no upper bound for the radii in (a), (b) and (c). By (c) \eqref{ball:A} holds with $p=\frac14$, and \eqref{ball:S} holds since $S^2=R^4A_1$ and $A_{1/R}=1$. Lemma~\ref{ball:tilt} holds in the plane with $\E_0$ as defined here and with $t^{15/8}$ in place of $t^{9/4}$. Its proof uses (a), (b), (c) and inequalities for ferromagnetic Ising models, and now $\theta=t^2(A_t/A_1)^{1/2}=t^{15/8}$. So it remains to show that without a field only one signal passes a thick shell.
+\begin{proposition}\label{plane:kernel}
+For every $\epsilon>0$ there are $M\ge C_0$, $r_0>0$ and $\varrho_0$ such that the following holds for $r\le r_0/M$ and $rR\ge\varrho_0$. There are a linear functional $\hat{\mathsf b}$ on the functions of the spins in $Q_r$ and a function $\hat g$ of the spins outside of $Q_{Mr}$ such that for all $F$ and all assignments of the spins outside of $Q_{Mr}$
+\[
+ \Big|\E_0[F\mid\text{outside of }Q_{Mr}]-\E_0F-\hat{\mathsf b}(F)\,\hat g\Big|\le\epsilon\,\mathsf d(r,Mr)\,\E_0|F| .
+\]
+\end{proposition}
+\begin{lemma}\label{plane:step}
+In the plane \eqref{ball:step} holds, for every $c_{\rm th}$ and $u_0$ as above.
+\end{lemma}
+\begin{proof}
+Let $t=Mr$. As in the proof of Lemma~\ref{ball:three-step} Lemma~\ref{ball:tilt} and Proposition~\ref{plane:kernel}, for the function $\widehat F$, give
+\[
+ \mathsf T_{r,t}F=\hat{\mathsf b}(\widehat F)\,(\hat g-\E_R\hat g)+\mathcal EF,\qquad\|\mathcal E\|\le C\Big(\epsilon+\frac{(Mr)^{15/8}}{\mathsf d(r,Mr)}\Big)\,\mathsf d(r,t)\le C\big(\epsilon+r_0^{15/8}M^{1/8}\big)\,\mathsf d(r,t) ,
+\]
+where $C$ does not depend on $\epsilon$ and $M$. By (b) $\|\mathsf T_{r,t}\|\le C\,\mathsf d(r,t)$. So the first term, an operator of rank at most one, has a norm of at most $C\,\mathsf d(r,t)$ too, if the bracket is at most one, and $\|\mathsf T_{r,t}^{\wedge2}\|\le C\,\mathsf d(r,t)\|\mathcal E\|+C\|\mathcal E\|^2$. First choose $\epsilon$, which gives $M$, and then make $r_0$ smaller. For $r\ge s$ the condition $rR\ge\varrho_0$ holds for $R\ge R_0(s)=\varrho_0/s$.
+\end{proof}
+
+We prove the proposition. For $r>0$ we look at the model in units of $r$. Let $\varrho=rR$, the number of lattice steps in the length $r$, and
+\[
+ X_r(f)=\int f(a)\,\varrho^{1/8}\sigma_{[ra]}\,da ,
+\]
+where $[ra]\in\frac1R\Z^2$ is the lattice site nearest to $ra$ (so $R[ra]\in\Z^2$ is the corresponding integer lattice vector). So the step field has the value $\varrho^{1/8}\sigma_x$ on the square of side $\frac1\varrho$ about $\frac xr$. In these units $\beta=\beta_c+\frac{c_{\rm th}r}\varrho$. So for $r\to0$ and $\varrho\to\infty$ the model should become critical. We write $\lim_*$ for limits with $r\to0$ and $rR\to\infty$. Such a limit exists if and only if it exists and has the same value for all sequences of pairs $(r,R)$ of this kind.
+
+\emph{A comparison of two temperatures.} The law of all spins in a square does not become critical in the sense of total variation, since the variance of the energy contains a logarithm. But we need the smeared fields only, and for them the pair function decides.
+\begin{lemma}\label{plane:fk}
+Consider two zero-field ferromagnetic Ising models on the same finite graph, with couplings $0\le J_e\le J'_e$ for every bond. For every real function $f$ of the sites
+\[
+ \Big|\E_Je^{i\sum_xf_x\sigma_x}-\E_{J'}e^{i\sum_xf_x\sigma_x}\Big|\le\frac12\sum_{x\ne y}|f_xf_y|\,\big(\E_{J'}\sigma_x\sigma_y-\E_J\sigma_x\sigma_y\big) .
+\]
+\end{lemma}
+\begin{proof}
+We use the clusters of Fortuin and Kasteleyn \cite{FK}. Given the clusters, the spins are constant on each of them, with independent and symmetric signs. So $\E_Je^{i\sum f_x\sigma_x}$ is the mean of $\prod_{\mathcal C}\cos f(\mathcal C)$ over the clusters $\mathcal C$, with $f(\mathcal C)=\sum_{x\in\mathcal C}f_x$, and $\E_J\sigma_x\sigma_y$ is the probability that $x$ and $y$ belong to the same cluster. The two cluster configurations can be coupled such that every cluster for $J'$ is a union of clusters for $J$. For real numbers $\cos(a+b)-\cos a\cos b=-\sin a\sin b$. So by induction
+\[
+ \Big|\cos(a_1+\dots+a_n)-\prod_{l=1}^n\cos a_l\Big|\le\sum_{l<l'}|a_l||a_{l'}| .
+\]
+All factors are at most one. Hence the two products differ by at most the sum of $|f_xf_y|$ over the pairs $\{x,y\}$ that belong to one cluster for $J'$ and to two clusters for $J$. Take the mean.
+\end{proof}
+
+For $j\ge1$ and points $a=(a_1,\dots,a_j)$ in the plane let $\mathsf F_{r,j}(a)=\varrho^{j/8}\,\E_0[\sigma_{[ra_1]}\cdots\sigma_{[ra_j]}]$, and set $\mathsf F_{r,0}=\mathsf F_0=1$ (covering constant monomials below). These are the moments of the step field. For even $j$ and distinct points let
+\begin{equation}\label{plane:chi}
+ \mathsf F_j(a)=\mathsf c_\sigma^{\,j}\bigg(2^{-j/2}\sum_{\mu\in\{\pm1\}^j,\ \sum\mu_l=0}\ \prod_{l<m}|a_l-a_m|^{\mu_l\mu_m/2}\bigg)^{1/2},
+\end{equation}
+and $\mathsf F_j=0$ for odd $j$. Here $\mathsf c_\sigma=2^{-1/16}\mathcal C_\sigma$, where $\mathcal C_\sigma=2^{1/6}e^{\frac32\zeta'(-1)}$ is the constant of \cite[Theorem~1.1]{CIM} (the distance between adjacent spins there is $\sqrt2\,\delta$, which gives the factor $2^{-1/16}$). For the multipoint correlations we use \cite[(1.4)--(1.6)]{CHI} with this normalization, or equivalently \cite[Theorem~1.3 and Remark~4.15(ii)]{CIM}; note that the printed expression \cite[(1.1)]{CHI} has the opposite sign in the exponent of $e$.
+\begin{lemma}\label{plane:limit}
+Let $B$ be a bounded square. For every $j$ we have $\lim_*\mathsf F_{r,j}=\mathsf F_j$ in $L^2(B^j)$, and $\|\mathsf F_{r,j}\|_{L^2(B^j)}\le(C_Bj^{1/16})^j$ for all $j$, small $r$ and large $rR$. So for bounded functions $f_1,\dots,f_n$ of bounded support the variables $X_r(f_i)$ converge jointly in law and with all moments, and their exponential moments are bounded. The limit does not depend on $c_{\rm th}$.
+\end{lemma}
+\begin{proof}
+\emph{1. A majorant.} Let $d_l$ be the smallest one of the numbers $\frac12$ and $\frac13|a_l-a_m|$, $m\ne l$, but at least $\frac1{3\varrho}$, and suppose $r\le1$. Put $i_l=R[ra_l]\in\Z^2$ and $n_l=\lfloor\frac12\varrho d_l\rfloor-1$. For each index $l$ with $\varrho d_l\ge10$ we consider the integer lattice square $S_l=\{x\in\Z^2:|x-i_l|_\infty<n_l\}$ and its surrounding square layer $\partial S_l=\{x\in\Z^2:|x-i_l|_\infty=n_l\}$ (including the four corners), of lattice radius $n_l\ge4$ and at most $\frac12\varrho d_l-1$. For every retained $l$ and every $m\ne l$, we have $d_l\le\frac13|a_l-a_m|$, hence $|a_l-a_m|_\infty\ge\frac1{\sqrt2}|a_l-a_m|\ge\frac3{\sqrt2}d_l$, so the sets $S_l\cup\partial S_l$ are pairwise disjoint and contain none of the other marked sites $i_m$, $m\ne l$; moreover their radii in units of $R$ lie between $\frac1R$ and $1$. Condition on all spins outside $\bigcup_l S_l$ (including all boundaries $\partial S_l$ and all omitted sites $[ra_m]$). By the Markov property, the conditional expectation of $\prod_{l=1}^j\sigma_{[ra_l]}$ is the product of the spins at the omitted indices (which has absolute value $1$) and, for the retained indices, the conditional expectations of $\sigma_{[ra_l]}$ given the spins on $\partial S_l$. By monotonicity in the boundary spins, spin-flip symmetry and (a), each retained factor has absolute value at most $C(\varrho d_l)^{-1/8}$. Since $\varrho^{1/8}\le10^{1/8}d_l^{-1/8}$ at every omitted index, and $\mathsf F_{r,j}(a)\ge0$ by Griffiths' first inequality, we obtain
+\begin{equation}\label{plane:major}
+ 0\le\mathsf F_{r,j}(a)\le C^j\prod_{l=1}^jd_l^{-1/8} .
+\end{equation}
+By \cite[(8.4)]{GoelPlanar} the integral of $\prod_ld_l^{-1/4}$ over $B^j$ is at most $C_B^j\,j^{j/8}$. This gives the bound for the norm. For fixed $j$ the function $\prod_ld_l^{-1/2}$ is integrable over $B^j$ too. Indeed $d_l^{-1/2}\le C\big(1+|a_l-a_{m(l)}|^{-1/2}\big)$, where $a_{m(l)}$ is a point that is nearest to $a_l$. Outside of a null set the graph of the pairs $\{l,m(l)\}$ contains no cycle, except that two points may choose each other. So we integrate over one point after the other, beginning with the leaves of this graph, and we need only that $|a|^{-1/2}$ and $|a|^{-1}$ are locally integrable in the plane. So for fixed $j$ the $\mathsf F_{r,j}$ are bounded in $L^4(B^j)$.
+
+\emph{2. The critical temperature.} Let $c_{\rm th}=0$. For odd $j$ the assertion is immediate by spin-flip symmetry of the full-plane law, so assume that $j$ is even; for even spin products the wired boundary expectation of \cite{CIM} agrees with the plus-boundary expectation. By \eqref{plane:major} it suffices to show convergence at distinct points. This is stated in \cite[Remark~1.4]{CHI}. We derive it from \cite[Theorem~1.2]{CHI} and \cite[Theorem~1.3 and Remark~4.15(ii)]{CIM}, which treat bounded domains. Consider the model in the disc of radius $2n$ with plus spins outside. Given the spins on the boundaries of the squares in step 1 (for fixed distinct points and large $\varrho$, all $j$ indices are retained), the mean of $\prod_l\sigma_{[ra_l]}$ is a product of $j$ factors of size at most $C(\varrho d_l)^{-1/8}$. So by (b) the correlation functions in this disc and in the plane, multiplied by $\varrho^{j/8}$, differ by at most $C_an^{-1/8}$, uniformly in $\varrho$. For $\varrho\to\infty$ those in the disc converge to $\mathsf c_\sigma^{\,j}\langle\sigma_{a_1}\cdots\sigma_{a_j}\rangle^+$ by \cite[Theorem~1.2]{CHI} and \cite[Theorem~1.3 and Remark~4.15(ii)]{CIM}, where $\langle\sigma_{a_1}\cdots\sigma_{a_j}\rangle^+$ is defined by the formula \cite[(1.4)]{CHI} for a half-plane and by conformal covariance. The M\"obius map $z\mapsto z\big/\big(1+\frac{iz}{2n}\big)$ takes the disc to the half-plane $\{\operatorname{Im}z>-n\}$, and for $n\to\infty$ it converges to the identity on compact sets, with its derivative. In this half-plane the square of the function in \cite[(1.4)]{CHI} is
+\[
+ 2^{-j/2}\sum_{\mu\in\{\pm1\}^j}\ \prod_l\big(2(n+\operatorname{Im}a_l)\big)^{-1/4}\prod_{l<m}\bigg|\frac{a_l-a_m}{a_l-\bar a_m+2ni}\bigg|^{\mu_l\mu_m/2} .
+\]
+The term with $\sum\mu_l=q$ is of the order $n^{-q^2/4}$. So for $n\to\infty$ only the terms with $q=0$ remain, and this is \eqref{plane:chi}.
+
+\emph{3. Other temperatures.} Let $c_{\rm th}\ne0$, and let $\mathsf F^{\rm c}_{\varrho,j}$, $G^{\rm c}$ and $X^{\rm c}_\varrho$ belong to the critical model with the same $\varrho$. By Griffiths' inequality $\mathsf F_{r,j}-\mathsf F^{\rm c}_{\varrho,j}$ has one sign, the one of $c_{\rm th}$. So its norm in $L^1(B^j)$ is the absolute value of
+\[
+ \E_0\big[X_r(\one_B)^j\big]-\E\big[X^{\rm c}_\varrho(\one_B)^j\big] .
+\]
+We show that this tends to zero. By step 1 the exponential moments of the two variables are bounded, so it suffices that the difference of their characteristic functions tends to zero at every point. By Lemma~\ref{plane:fk}, used in finite boxes with a free boundary that grow to the whole lattice, the difference at the point $k$ is at most
+\begin{equation}\label{plane:char}
+ \frac{k^2}2\int_B\int_B\varrho^{1/4}\,\big|G-G^{\rm c}\big|\big(r(a-b)\big)\,da\,db
+\end{equation}
+(with $[ra]-[rb]$ in place of $r(a-b)$). By (c) the integrand is at most $C|a-b|^{-1/4}$. Let $\tilde m>0$, and let $G_{\varrho,\pm\tilde m}$ be the pair functions for the couplings that belong to the lattice spacing $\frac1\varrho$ and to the masses $\pm\tilde m$ by \cite[(1.1), (1.3)]{CIM}. A positive mass belongs to $\beta<\beta_c$. These couplings are $\beta_c\mp\frac{\tilde m}{2\varrho}+O(\varrho^{-2})$, and $\beta=\beta_c+\frac{c_{\rm th}r}\varrho$. So for small $r$ and large $\varrho$ the coupling $\beta$ lies between them, and by Griffiths' inequality $|G-G^{\rm c}|\le G_{\varrho,-\tilde m}-G_{\varrho,\tilde m}$. Fix $a\ne b$ and let $s=|a-b|$. Let $s_\varrho\to s$ be the distance of $[ra]$ and $[rb]$ in units of $\varrho$ lattice steps. If the unit of length is changed by the factor $s_\varrho/s$, this distance becomes $s$, and the masses $\tilde m$ and $-\tilde m$ become $\tilde m'$ and $-\tilde m'$ with $\frac{\tilde m}2\le\tilde m'\le2\tilde m$, for large $\varrho$. By \cite[Theorem~1.1]{CIM}, which is uniform in the direction, and since the pair function is monotone in the coupling, the upper limit of $\varrho^{1/4}(G_{\varrho,-\tilde m}-G_{\varrho,\tilde m})$ at this pair of points is at most $\mathsf c_\sigma^2\big(\Xi(s,-2\tilde m)-\Xi(s,2\tilde m)\big)$, where $\Xi(s,\pm1)\sim s^{-1/4}$ for $s\to0$. By a change of the unit of length $\Xi(s,\pm\tilde m)=\tilde m^{1/4}\,\Xi(\tilde ms,\pm1)$, and for $\tilde m\to0$ this tends to $s^{-1/4}$. So the limit superior of \eqref{plane:char} is at most a multiple of $\int_B\int_B\big(\Xi(|a-b|,-2\tilde m)-\Xi(|a-b|,2\tilde m)\big)\,da\,db$ for every $\tilde m>0$. By (c), used for the couplings of the masses $\pm2$, $s^{1/4}\,\Xi(s,\pm2)$ is bounded for bounded $s$, and $\Xi$ is monotone in the mass. So by dominated convergence the integral tends to zero for $\tilde m\to0$. This proves that $\mathsf F_{r,j}-\mathsf F^{\rm c}_{\varrho,j}$ tends to zero in $L^1(B^j)$. It is bounded in $L^4$. So it tends to zero in $L^2$, by H\"older's inequality.
+
+\emph{4. The law.} The moments of the $X_r(f_i)$ are integrals of the $\mathsf F_{r,j}$, so they converge. By the bound for the norms the limits determine the law.
+\end{proof}
+
+\emph{Readings.} We use the readings of \cite[Section~2]{GoelHighTemp}, always for the geometry with the box $\{|a|_\infty\le2\}$, the sets $\mathcal N=\{|a|_\infty\le1\}$ and $\mathcal C=\{\frac32\le|a|_\infty\le\frac52\}$, and the collar $\mathcal C'=\{\frac74\le|a|_\infty\le\frac94\}$. A reading $W$ consists of finitely many boxes $b_1,\dots,b_n\subset\mathcal C'$ with disjoint interiors, of a precision $\mathsf t$, and of a finite partition of the line into intervals. At the scale $r$ it tells in which intervals the numbers $X_r(\one_{b_i})+\mathsf t^{-1/2}\xi_i$ lie, where the $\xi_i$ are independent Gaussian variables with mean zero and variance $|b_i|$. We write $W_r$ for this random variable. Its values form a finite set, which does not depend on $r$.
+\begin{lemma}\label{plane:readings}
+For every $\epsilon>0$ there are a reading $W$, $r_1>0$ and $\varrho_1$ such that for $r\le r_1$ and $rR\ge\varrho_1$
+\[
+ \big|\E_0\big[(f-\E_0[f\mid W_r])\,g\big]\big|\le\epsilon\,\E_0|f|\,\E_0|g|
+\]
+for all functions $f$ of the spins in $Q_r$ and all integrable functions $g$ of the spins outside of $Q_{5r/2}$. The same holds with $f\,(g-\E_0[g\mid W_r])$ in place of $(f-\E_0[f\mid W_r])\,g$.
+\end{lemma}
+\begin{proof}
+The two forms are the same, since both expectations are $\E_0[fg]-\E_0\big[\E_0[f\mid W_r]\,\E_0[g\mid W_r]\big]$. For fixed $r$ and $R\to\infty$ the lemma follows from \cite[Lemma~4.5]{GoelPlanar} for $c_{\rm th}\le0$. For $c_{\rm th}>0$ the statement of \cite[Lemma~8.3]{GoelPlanar} concerns a nonzero magnetic field; we use the zero-field estimates in its proof, and we give the argument that yields both the zero-field free-state version and uniformity as $r\to0$. The proof in \cite[Appendix~A]{GoelHighTemp} uses three facts (a), (b) and (c). Fact (a) there is (b) above. Fact (b) there concerns the choice of the precision $\mathsf t$. In \cite{GoelPlanar} it is proved with \cite[Proposition~4.4(iii)]{GoelPlanar} for $c_{\rm th}\le0$, with the same bound in part (b) of the proof of \cite[Lemma~8.3]{GoelPlanar} for $c_{\rm th}>0$, and with a count of patches, in units of $R$ lattice steps. The constants of these bounds depend on $c_{\rm th}$ only, for all radii up to a constant times $R/|c_{\rm th}|$ (for $c_{\rm th}=0$ for all radii). So we may use it in units of $\varrho=rR$ lattice steps, and $\mathsf t$ does not depend on $r$. Fact (c) says that the densities of the data, weighted by functions $\mathsf h$ of the spins with $|\mathsf h|\le C$, lie in one compact subset of $L^2$ of the noise. It is a consequence of the convergence of the moments $\mathsf F_{r,j}$ in $L^2$ and of the bound for their norms \cite[Appendix~A, (iv)]{GoelHighTemp}, here with the power $j^{1/16}$ as in \cite[Lemma~4.5]{GoelPlanar}. So by Lemma~\ref{plane:limit} it holds along each sequence of pairs $(r,R)$ with $r\to0$ and $rR\to\infty$. Let $\mathcal Q$ be the set of all limits of such densities along sequences of this kind, where the weights $\mathsf h$ may change along the sequence. A limit of elements of $\mathcal Q$ is again an element of $\mathcal Q$, by a diagonal sequence, and every sequence in $\mathcal Q$ has a convergent subsequence for the same reason. So $\mathcal Q$ is compact. The distance of the densities from $\mathcal Q$ is smaller than any given $\eta>0$, if $r$ is small and $rR$ is large. Otherwise there would be a sequence that violates this. In the proof in \cite{GoelHighTemp} the reading is chosen such that $\|q-\Pi q\|_2$ is small for all $q\in\mathcal Q$, with an orthogonal projection $\Pi$. For all densities $q$ with a distance of at most $\eta$ from $\mathcal Q$ this norm is then larger by at most $2\eta$. The rest of the proof does not change. So we choose $\mathsf t$ after $\epsilon$, then $\mathcal Q$, which depends on $\mathsf t$, then the reading $W$, then $\eta$, and at last $r_1$ and $\varrho_1$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{plane:kernel}]
+Let $\epsilon>0$. We take $W$, $r_1$ and $\varrho_1$ from Lemma~\ref{plane:readings}. Let $w$ run through the values of $W$. The probability of $W_r=w$, given the spins, is $\psi_w(X_r(\one_{b_1}),\dots,X_r(\one_{b_n}))$ with a continuous function $\psi_w$, $0\le\psi_w\le1$. We write $\psi_w(X_r)$ for it. Let $M\ge18C_0$ and $r'=\frac M3r$. Let $r$ be so small and $rR$ so large that Lemma~\ref{plane:readings} holds for $r$ and for $r'$. Constants $C$ do not depend on $\epsilon$, $W$, $M$, $r$ and $R$.
+
+\emph{1. Only the readings matter.} Let $F$ be a function of the spins in $Q_r$ and $L$ one of the spins outside of $Q_{Mr}=Q_{3r'}$. Put
+\[
+ F_w=\E_0[F\mid W_r=w],\qquad L_w=\E_0[L\mid W_{r'}=w] .
+\]
+We claim that
+\begin{equation}\label{plane:finite}
+ \Big|\Cov_0(F,L)-\sum_{w,w'}F_wL_{w'}\Cov_0\big(\psi_w(X_r),\psi_{w'}(X_{r'})\big)\Big|\le C\epsilon\,\mathsf d(r,Mr)\,\E_0|F|\,\E_0|L| .
+\end{equation}
+Let $g$ be the conditional mean of $L-\E_0L$, given the spins in $Q_{3r}$. It depends on those next to the boundary of $Q_{3r}$ only, and by (b) $|g|\le C\,\mathsf d(r,Mr)\,\E_0|L|$. We have $\Cov_0(F,L)=\E_0[Fg]$. By Lemma~\ref{plane:readings} at the scale $r$ this is $\E_0[\Phi g]=\Cov_0(\Phi,L)$ with $\Phi=\sum_wF_w\psi_w(X_r)$, up to an error as in \eqref{plane:finite}. Here $\Phi$ is a function of the spins in $Q_{3r}$, and $\E_0|\Phi|\le\E_0|F|$. Now let $f$ be the conditional mean of $\Phi-\E_0\Phi$, given the spins outside of $Q_{r'/2}$. It depends on those next to $Q_{r'/2}$ only, and $|f|\le C\,\mathsf d(r,Mr)\,\E_0|F|$. So by Lemma~\ref{plane:readings} at the scale $r'$ we may replace $L$ in $\Cov_0(\Phi,L)=\E_0[fL]$ by $\Lambda=\sum_wL_w\psi_w(X_{r'})$, with an error of the same size. And $\E_0[f\Lambda]=\Cov_0(\Phi,\Lambda)$.
+
+\emph{2. The critical correlations.} Let $\zeta=(\zeta_1,\dots,\zeta_n)$ be the limit in law of $(X_r(\one_{b_i}))_i$ in Lemma~\ref{plane:limit}. For fixed $M$ the pair of the vectors $(X_r(\one_{b_i}))_i$ and $(X_{r'}(\one_{b_i}))_i$ converges in law too, to $(\zeta,\zeta^M)$ say, since
+\[
+ X_{r'}(\one_b)=K^{-15/8}X_r(\one_{Kb}),\qquad K=\frac M3 .
+\]
+The vector $\zeta^M$ has the law of $\zeta$. We claim: for every $\eta>0$ there is $M_\eta$ such that for each $M\ge M_\eta$ there are numbers $\mathsf p_w$ and $\mathsf p'_w$ with
+\begin{equation}\label{plane:one}
+ \big|\Cov\big(\psi_w(\zeta),\psi_{w'}(\zeta^M)\big)-M^{-1/8}\mathsf p_w\mathsf p'_{w'}\big|\le\eta M^{-1/8}\qquad\text{for all }w,w' .
+\end{equation}
+By (b) in the limit
+\begin{equation}\label{plane:cov}
+ \big|\Cov(\varphi(\zeta),\varphi'(\zeta^M))\big|\le CM^{-1/8}\,\E|\varphi(\zeta)|\,\E|\varphi'(\zeta)| ,
+\end{equation}
+first for bounded continuous functions and then for polynomials too, since all moments converge. The exponential moments of $\zeta$ are finite. So the polynomials are dense in $L^1$ of the law of $\zeta$, and there are polynomials $\pi_w$ with $\E|\psi_w(\zeta)-\pi_w(\zeta)|\le\eta'$, where $\eta'\le1$ is as small as we like. By \eqref{plane:cov} $\Cov(\psi_w(\zeta),\psi_{w'}(\zeta^M))$ differs from $\Cov(\pi_w(\zeta),\pi_{w'}(\zeta^M))$ by at most $C\eta'M^{-1/8}$. So it suffices that for every two monomials $\pi$ and $\pi'$
+\begin{equation}\label{plane:mono}
+ K^{1/8}\Cov\big(\pi(\zeta),\pi'(\zeta^M)\big)\longrightarrow\mathsf b(\pi)\,\mathsf b'(\pi')\qquad(M\to\infty)
+\end{equation}
+with some numbers $\mathsf b(\pi)$ and $\mathsf b'(\pi')$. Then this holds for all polynomials, with linear functionals $\mathsf b$ and $\mathsf b'$.
+
+Let $\pi$ have the degree $j$ and $\pi'$ the degree $k$. By Lemma~\ref{plane:limit} the covariance is the integral of
+\[
+ \mathsf D_K(a,a')=K^{k/8}\,\mathsf F_{j+k}(a,Ka')-\mathsf F_j(a)\,\mathsf F_k(a')
+\]
+over $a$ in a product of $j$ boxes and $a'$ in a product of $k$ boxes of the collar. (We used $K^{k/8}\mathsf F_k(Ka')=\mathsf F_k(a')$.) If $j+k$ is odd, this is zero. Otherwise we sort the terms of \eqref{plane:chi} by the sum $q$ of the signs that belong to $a$. The signs that belong to $a'$ have the sum $-q$. Since $|Ka'_m-a_l|=K|a'_m|(1+O(\frac1K))$,
+\[
+ K^{k/4}\,\mathsf F_{j+k}(a,Ka')^2=\mathsf c_\sigma^{\,2(j+k)}\Big(1+O\big(\tfrac1K\big)\Big)\sum_qK^{-q^2/4}\,\Phi_q(a)\,\Phi'_q(a'),
+\]
+\[
+ \Phi_q(a)=2^{-j/2}\sum_{\sum\mu_l=q}\ \prod_{l<m}|a_l-a_m|^{\mu_l\mu_m/2},\qquad
+ \Phi'_q(a')=2^{-k/2}\sum_{\sum\mu_l=-q}\ \prod_{l<m}|a'_l-a'_m|^{\mu_l\mu_m/2}\prod_l|a'_l|^{q\mu_l/2} .
+\]
+Indeed the exponent of $K$ is $\frac k4+\frac12\sum_{l<m}\mu_l\mu_m-\frac{q^2}2$ with the signs $\mu$ of $a'$, and $\sum_{l<m}\mu_l\mu_m=\frac{q^2-k}2$. All terms are positive, and the constant in $O(\frac1K)$ depends on $j$ and $k$ only. Let $a$ and $a'$ consist of distinct points.
+
+If $j$ and $k$ are even, the term with $q=0$ is $\mathsf F_j(a)^2\,\mathsf F_k(a')^2$, and the other ones are of the order $\frac1K$. So $\mathsf D_K(a,a')=O(K^{-1/2})$ and $K^{1/8}\mathsf D_K(a,a')\to0$. If $j$ and $k$ are odd, then $\mathsf F_j=\mathsf F_k=0$, and the terms with $q=1$ and $q=-1$ are equal, as one sees if all signs are changed. So
+\[
+ K^{1/8}\,\mathsf D_K(a,a')\longrightarrow\mathsf c_\sigma^{\,j+k}\sqrt2\;\Phi_1(a)^{1/2}\,\Phi'_1(a')^{1/2} ,
+\]
+which is a product of a function of $a$ and a function of $a'$.
+
+\emph{A majorant.} Let $d_l$ be the smallest one of the numbers $\frac12$ and $\frac13|a_l-a_m|$, $m\ne l$, and define $d'_l$ in the same way for the points $a'$. For fixed distinct points $a$ and $a'$ and large $\varrho$, in the critical model on the lattice consider the disjoint squares of radius $\frac12d_l$ about the points $a_l$ and those of radius $\frac12Kd'_l$ about the points $Ka'_l$. Given the spins on their boundaries the mean of the product of all $j+k$ spins is a product. By (a) its factors are at most $C(\varrho d_l)^{-1/8}$ and $C(\varrho Kd'_l)^{-1/8}$ in absolute value. The first squares lie in $Q_3$, the other ones outside of $Q_K$, in units of $r$. So by (b) the covariance of $\prod_l\sigma_{[ra_l]}$ and $\prod_l\sigma_{[rKa'_l]}$ is at most $CK^{-1/8}$ times the product of the bounds. In the limit
+\[
+ K^{1/8}\,|\mathsf D_K(a,a')|\le C^{j+k}\prod_{l=1}^jd_l^{-1/8}\prod_{l=1}^k(d'_l)^{-1/8} ,
+\]
+and the right side is integrable. By dominated convergence we get \eqref{plane:mono}, with $\mathsf b=0$ and $\mathsf b'=0$ for even degrees. This proves \eqref{plane:one}.
+
+\emph{3. The end.} The noise has a positive density, so $\mathsf q_w=\E\psi_w(\zeta)>0$ for all $w$ (we leave out intervals of length zero). For small $r$ and large $rR$ the probabilities of $W_r=w$ and of $W_{r'}=w$ are at least $\frac12\mathsf q_w$, and so
+\[
+ |F_w|\le\frac2{\mathsf q_w}\,\E_0|F|,\qquad|L_w|\le\frac2{\mathsf q_w}\,\E_0|L| .
+\]
+Let $\mathsf q=\sum_w\frac2{\mathsf q_w}$. This number depends on the reading $W$ only. We choose $\eta=\epsilon\,\mathsf q^{-2}$ in \eqref{plane:one}, then $M\ge M_\eta$, and at last $r_0$ and $\varrho_0$ such that for $r\le r_0/M$ and $rR\ge\varrho_0$ the covariances of $\psi_w(X_r)$ and $\psi_{w'}(X_{r'})$ differ from their limits by at most $\eta M^{-1/8}$. Since $\mathsf d(r,Mr)=M^{-1/8}$, \eqref{plane:finite} gives
+\[
+ \Big|\Cov_0(F,L)-M^{-1/8}\sum_wF_w\mathsf p_w\ \sum_{w'}L_{w'}\mathsf p'_{w'}\Big|\le(C+2)\,\epsilon\,\mathsf d(r,Mr)\,\E_0|F|\,\E_0|L| .
+\]
+Multiplying the first sum by $M^{-1/8}$ gives a linear functional $\hat{\mathsf b}(F)$. The second sum is $\E_0[\hat gL]$ with the bounded function $\hat g$ of the spins outside of $Q_{Mr}$ given by
+\[
+ \hat g=\sum_w\mathsf p'_w\,\frac{\Pp_0(W_{r'}=w\mid\text{outside of }Q_{Mr})}{\Pp_0(W_{r'}=w)} ,
+\]
+where the conditional probabilities are chosen via the finite-volume Markov specification (since the collar of $W_{r'}$ lies strictly inside $Q_{Mr}$ for large $\varrho$, both $\hat g$ and $\E_0[F\mid\text{outside of }Q_{Mr}]$ depend only on the finite outer boundary of $Q_{Mr}$). Taking $L$ to be the normalized indicator of each outer-boundary assignment, which has positive probability, gives the asserted bound for every assignment outside of $Q_{Mr}$. Replacing $\epsilon$ at the start by $\epsilon/(C+2)$ proves the proposition.
+\end{proof}
+
+\section{The end of the proof}\label{sec:end}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{One particle.} For $\mathfrak d\in\{1,2\}$ every irreducible representation of the connected Poincar\'e group of mass $m>0$ has a one-dimensional rest fiber, so the number of particles with the mass $m$ is $\dim_\C\mathfrak e$, and by Lemma~\ref{cone:span} this is $\dim_\R\mathfrak e_\R$. Suppose that it is at least two. By Theorem~\ref{cone:main} the cone $\mathsf C\subset\mathfrak e_\R$ is equal to its dual cone. So by Lemma~\ref{cone:orth} there are two nonzero vectors $u,w\in\mathsf C$ with $\langle u,w\rangle=0$. By Proposition~\ref{tra:main} $\langle f_u^b,f_w^b\rangle=0$ for every bounded region $b$ of the row. But by Proposition~\ref{ball:main} $\langle f_u^{b_s},f_w^{b_s}\rangle>0$ for small $s$, a contradiction. The hypotheses \eqref{ball:A}, \eqref{ball:S} and \eqref{ball:step} of this proposition, together with \eqref{cone:rows}, are proved in Section~\ref{plane:sec} for the plane, and for three dimensions in Section~\ref{ball:three} at the critical temperature, in Section~\ref{abv:sec} above it, in Section~\ref{bel:sec} below it with a field, and in Lemma~\ref{pur:three} of Section~\ref{pur:sec} for the pure phase. The properties \ref{cone:C1} to \ref{cone:C6} are discussed in Section~\ref{cone:setting}, and for three dimensions below the critical temperature in Sections~\ref{bel:sec} and~\ref{pur:sec}. We have $\dim\mathfrak e\ge1$. So there is exactly one particle with the mass $m$.
+
+\emph{The field creates it.} The cone $\mathsf C$ spans $\mathfrak e_\R$. So it contains a nonzero vector, and by Lemma~\ref{cone:field} $\mathsf x\ne0$. Hence $\mathfrak e=\C\mathsf x$. Let $f\ge0$ be a smooth test with compact support in $[\tau_1,\tau_2]\times A$, where $0<\tau_1<\tau_2$ and $A$ is bounded, $f\ne0$, and put $f_\tau(x)=f(\tau,x)$. On the lattice the conditional mean of the smeared field $X_R(f)-\E_RX_R(f)$ given the row at the time zero is $R^{-1}\sum_\tau e^{-\tau H_R}X_{0,R}(f_\tau)^\circ$. By \eqref{cone:rows} the vectors $X_0(f_\tau)^\circ\in E_A\mathcal K$ depend continuously on $\tau$ in norm, and on $[\tau_1,\tau_2]$ the spectral interpolations $e^{-\tau H_R}$ are uniformly Lipschitz in operator norm (with rounding error $O_{\tau_1}(1/R)$). So the lattice sums represent the Hilbert-space integral $v=\int_{\tau_1}^{\tau_2}e^{-\tau H}X_0(f_\tau)^\circ\,d\tau$ in $\mathcal K$, which lies in $\cH$ by \ref{cone:C5}. For every bounded real continuous functional $\mathsf A$ of finitely many smeared fields at positive times, the scalar product in $\mathcal K$ of the vector of $\mathsf A$ with the conditional mean of $X_R(f)-\E_RX_R(f)$ is $\Cov_R(\theta\mathsf A_R,X_R(f))$, where $\theta$ is the reflection of time. By \ref{cone:C1} this converges to $\Cov(\theta\mathsf A,X(f))=\langle\mathsf A\Omega,(X(f)\Omega)^\circ\rangle$, since $\theta\mathsf A_R$ is uniformly bounded and $\E_R|X_R(f)|^2$ is bounded. As such vectors $\mathsf A\Omega$ span a dense subspace of $\cH$, we have $(X(f)\Omega)^\circ=v$. As in the proof of Lemma~\ref{cone:field}, applying $\chi_1(H)$ and evaluating the wave function at the momentum zero is uniformly bounded on $E_A\mathcal K$ and passes under the integral, giving $\mathsf m_{X(f)\Omega}=\int_{\tau_1}^{\tau_2}e^{-m\tau}\big(\int f_\tau\big)d\tau\,\mathsf x=\big(\int e^{-mx_0}f(x)\,dx\big)\,\mathsf x\ne0$. These components depend continuously on the momentum. So the projection of $X(f)\Omega$ to the eigenspace of $M$ for $m$ is not zero.
+
+\emph{The spin.} Let $\mathfrak d=2$, and let $f$ also be invariant under the rotations of space. Then $X(f)\Omega$ is invariant under these rotations, and so is its value at the momentum zero. On $\mathfrak h$ the rotations are generated by the spin $\mathsf S$, so $\mathsf S\,\mathsf x=0$.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{CGN} F. Camia, C. Garban and C.~M. Newman, \emph{Planar Ising magnetization field II. Properties of the critical and near-critical scaling limits}, arXiv:1307.3926.
+\bibitem{CJN} F. Camia, J. Jiang and C.~M. Newman, \emph{Exponential decay for the near-critical scaling limit of the planar Ising model}, Comm. Pure Appl. Math. \textbf{73} (2020), 1371--1405.
+\bibitem{CJNGauss} F. Camia, J. Jiang and C.~M. Newman, \emph{The Gaussian process for particle masses in the near-critical Ising model}, arXiv:2111.05134 (2021).
+\bibitem{Caselle} M. Caselle, M. Hasenbusch, P. Provero and K. Zarembo, \emph{Bound states and glueballs in three-dimensional Ising systems}, Nuclear Phys. B \textbf{623} (2002), 474--492.
+\bibitem{CHI} D. Chelkak, C. Hongler and K. Izyurov, \emph{Conformal invariance of spin correlations in the planar Ising model}, Ann. of Math. \textbf{181} (2015), 1087--1138, arXiv:1202.2838v3.
+\bibitem{CIM} D. Chelkak, K. Izyurov and R. Mahfouf, \emph{Universality of spin correlations in the Ising model on isoradial graphs}, Ann. Probab. \textbf{51} (2023), 840--898.
+\bibitem{DSS} J. Ding, J. Song and R. Sun, \emph{A new correlation inequality for Ising models with external fields}, Probab. Theory Related Fields \textbf{186} (2023), 477--492, arXiv:2107.09243v3.
+\bibitem{FK} C.~M. Fortuin and P.~W. Kasteleyn, \emph{On the random-cluster model. I. Introduction and relation to other models}, Physica \textbf{57} (1972), 536--564.
+\bibitem{FKG} C.~M. Fortuin, P.~W. Kasteleyn and J. Ginibre, \emph{Correlation inequalities on some partially ordered sets}, Comm. Math. Phys. \textbf{22} (1971), 89--103.
+\bibitem{GoelStable} D. Goel, \emph{Stable Particles and Scattering States Proven in the 3D Ising Scaling Limit}, Zenodo, doi:10.5281/zenodo.25438636 (2026).
+\bibitem{Ordered} D. Goel, \emph{The Spontaneous Magnetization of the 3D Ising Model Vanishes with Exponent $\Delta/(3-E)$}, version 5, Zenodo, doi:10.5281/zenodo.25549398 (2026).
+\bibitem{Hot} D. Goel, \emph{3D Ising Field Theory Proven Unique with a Mass Gap Above the Curie Point}, version 2, Zenodo, doi:10.5281/zenodo.25582076 (2026).
+\bibitem{GoelHighTemp} D. Goel, \emph{Particles Account for Every State at Every Energy in High-Temperature 3D Ising Field Theory}, version 2, Zenodo, doi:10.5281/zenodo.25599031 (2026).
+\bibitem{GoelPlanar} D. Goel, \emph{Two-Dimensional Ising and $\phi^4$ Field Theories Consist Entirely of Particles in a Magnetic Field and in the Symmetric Phase}, version 2, Zenodo, doi:10.5281/zenodo.25604528 (2026).
+\bibitem{Goel3DField} D. Goel, \emph{A Magnetic Field Leaves Only Particles in the 3D Ising Scaling Limit}, version 2, Zenodo, doi:10.5281/zenodo.25604669 (2026).
+\bibitem{Goel3DOrdered} D. Goel, \emph{Ordered 3D Ising Magnets Become a Gapped Quantum Field Theory Made Only of Particles}, version 2, Zenodo, doi:10.5281/zenodo.25605182 (2026).
+\bibitem{GoelUniquePhi4} D. Goel, \emph{2D and Above-Critical 3D $\phi^4$ Theories with Any Linear Term and Symmetric 3D Ising Have One Lightest Particle}, Zenodo, doi:10.5281/zenodo.25627787 (2026).
+\bibitem{Griffiths} R.~B. Griffiths, \emph{Correlations in Ising ferromagnets. I}, J. Math. Phys. \textbf{8} (1967), 478--483.
+\bibitem{GHS} R.~B. Griffiths, C.~A. Hurst and S. Sherman, \emph{Concavity of magnetization of an Ising ferromagnet in a positive external field}, J. Math. Phys. \textbf{11} (1970), 790--795.
+\bibitem{Huang} T.~C. Huang, \emph{Construction of the three-dimensional Ising conformal field theory}, Hexagon 2612.02399v2 (2026).
+\bibitem{JK} J. Jiang and F.~R. Klausen, \emph{An upper gap for the near-critical planar Ising model}, arXiv:2612.28882v1 (2026).
+\bibitem{KarlinRinott} S. Karlin and Y. Rinott, \emph{Classes of orderings of measures and related correlation inequalities. I. Multivariate totally positive distributions}, J. Multivariate Anal. \textbf{10} (1980), 467--498.
+\bibitem{LiuIsing} J. Liu, manuscript \texttt{ising\_spec4/only\_eight.tex} in the public repository \texttt{github.com/69hhhh/ising\_spec} (December 2026, in Chinese).
+\bibitem{Moreau} J.-J. Moreau, \emph{D\'ecomposition orthogonale d'un espace hilbertien selon deux c\^ones mutuellement polaires}, C. R. Acad. Sci. Paris \textbf{255} (1962), 238--240.
+\bibitem{Nacu} \c{S}. Nacu, \emph{Glauber dynamics on the cycle is monotone}, Probab. Theory Related Fields \textbf{127} (2003), 177--185.
+\bibitem{SMJ} M. Sato, T. Miwa and M. Jimbo, \emph{Holonomic quantum fields I--V}, Publ. Res. Inst. Math. Sci. \textbf{14} (1978), 223--267, \textbf{15} (1979), 201--278, 577--629, 871--972, \textbf{16} (1980), 531--584.
+\bibitem{Strassen} V. Strassen, \emph{The existence of probability measures with given marginals}, Ann. Math. Statist. \textbf{36} (1965), 423--439.
+\bibitem{WMTB} T.~T. Wu, B.~M. McCoy, C.~A. Tracy and E. Barouch, \emph{Spin-spin correlation functions for the two-dimensional Ising model: exact theory in the scaling region}, Phys. Rev. B \textbf{13} (1976), 316--374.
+\bibitem{Xu} H.-L. Xu, \emph{On the analyticity of the lightest particle mass of Ising field theory in a magnetic field}, arXiv:2405.09091 (2024).
+\bibitem{Zamolodchikov} A.~B. Zamolodchikov, \emph{Integrals of motion and S-matrix of the (scaled) $T=T_c$ Ising model with magnetic field}, Int. J. Mod. Phys. A \textbf{4} (1989), 4235--4248.
+\bibitem{ZamolodchikovHigh} A.~B. Zamolodchikov, \emph{Ising spectroscopy II: particles and poles at $T>T_c$}, arXiv:1310.4821.
+\end{thebibliography}
+\end{document}
